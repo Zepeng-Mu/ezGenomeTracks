@@ -204,7 +204,7 @@ geom_manhattan <- function(
     # https://danielroelfs.com/posts/how-i-create-manhattan-plots-using-ggplot
     data_cum <- plot_data |>
       dplyr::group_by(.data$CHR) |>
-      dplyr::summarise(max_BP = max(.data$BP)) |>
+      dplyr::summarise(max_BP = as.numeric(max(.data$BP))) |>
       dplyr::mutate(BP_add = dplyr::lag(cumsum(.data$max_BP), default = 0)) |>
       dplyr::select("CHR", "BP_add")
 

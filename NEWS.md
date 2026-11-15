@@ -2,6 +2,9 @@
 
 ## Changes
 
+* Fixed integer overflow in genome-wide Manhattan cumulative positions, preventing
+  later chromosomes and highlighted SNPs from being dropped with integer BP inputs.
+
 * Consolidated GTF/GFF loading in `ez_gene()`:
   - GTF/GFF file paths are now standardized through `import_gtf()` to produce a consistent data-frame schema.
   - Retained direct `rtracklayer::import()` handling only for non-GTF generic file paths.

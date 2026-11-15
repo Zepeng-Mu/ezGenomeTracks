@@ -3,10 +3,11 @@ name: ezgenometracks
 description: >
   Helper for writing R code with the ezGenomeTracks package — a ggplot2-based genome browser track library.
   Use this skill whenever the user is working with ezGenomeTracks, asks how to plot genomic data in R
-  (coverage, genes, peaks, Hi-C, interactions, Manhattan, sashimi), wants to stack genome tracks, or
-  asks about any of its functions (ez_coverage, ez_gene, ez_feature, ez_link, ez_hic, ez_manhattan,
-  ez_sashimi, vstack_plot). Also trigger when the user mentions bigWig, bedGraph, GTF, BEDPE, or
-  TxDb objects in the context of plotting in R. Do NOT wait for the user to explicitly say
+  (coverage, genes, peaks, Hi-C, interactions, Manhattan/LocusZoom, sashimi, or nucleotide sequence),
+  wants to stack genome tracks, or asks about any of its functions (ez_coverage, ez_gene, ez_feature,
+  ez_link, ez_hic, ez_manhattan, ez_locusZoom, ez_sashimi, ez_sequence, import_gtf, vstack_plot).
+  Also trigger when the user mentions bigWig, bedGraph, GTF/GFF, BEDPE, BSgenome, or TxDb objects
+  in the context of plotting in R. Do NOT wait for the user to explicitly say
   "use the skill" — if the task involves genome track visualization in R, use this skill proactively.
 ---
 
@@ -26,14 +27,26 @@ pak::pak("Zepeng-Mu/ezGenomeTracks")
 
 ## Core Concepts
 
-### 1. Region string
-Every function needs a region: `"chr1:1000000-2000000"`. All tracks in the same figure must use the **same** region string so their x-axes align.
+### 1. Region and gene lookup
+Regional track functions accept a region such as `"chr1:1000000-2000000"`. Most also accept
+`gene =` with `gene_db =` to resolve coordinates; the database can be a TxDb object, GTF/GFF path,
+or annotation data frame returned by `import_gtf()`. Some functions can infer the lookup database
+from their annotation data-frame input. If both `region` and `gene` are given, `region` takes
+precedence. `ez_manhattan()` is genome-wide and does not require a region; use `ez_locusZoom()` for
+a regional GWAS plot.
+
+All regional tracks in a stacked figure must use the same region so their x-axes align.
 
 ### 2. Input types
-All `ez_*()` functions accept flexible input:
-- A **data frame** with genomic columns
-- A **file path** (BED, bedGraph, bigWig, GTF, BEDPE …)
-- A **named list** of the above — creates multiple faceted sub-tracks
+Input types depend on the wrapper; they are not interchangeable across all functions:
+- Coverage accepts GRanges, a data frame, file paths, or lists of data sources. Multiple files
+  can be shown as tracks or averaged.
+- Gene tracks accept a GTF/GFF path, TxDb object, or annotation data frame.
+- Feature tracks accept a BED-like file path or a data frame; interaction tracks accept supported
+  interaction objects, data frames, file paths, or lists.
+- Hi-C accepts a dense matrix, sparse data frame, or file path.
+- `ez_manhattan()` and `ez_locusZoom()` accept GWAS data frames (and `ez_manhattan()` also accepts
+  multiple inputs); `ez_sequence()` requires a BSgenome object.
 
 ### 3. Required column names
 Follow GRanges-style naming:
@@ -42,7 +55,7 @@ Follow GRanges-style naming:
 | `seqnames` | chromosome, e.g. `"chr1"` |
 | `start` | start position (1-based) |
 | `end` | end position |
-| `strand` | `"+"`, `"-"`, or `"Unknown"` — must be a **factor** with levels `c("minus","plus","Unknown")` for gene tracks |
+| `strand` | `"+"`, `"-"`, or an unknown value for gene tracks; factor levels are optional |
 | `score` | numeric signal value (coverage, peak score, etc.) |
 
 ### 4. All tracks are ggplot2 objects
@@ -87,7 +100,13 @@ track_cov <- ez_coverage(
 - `y_axis_style`: `"none"` (default) | `"simple"` | `"minmax"` | `"full"`
 - `alpha`: transparency (default `0.5`)
 - `average = TRUE`: average multiple files into one track
+- `summary_fun`: `"mean"` (default), `"median"`, `"max"`, `"min"`, or `"sum"` when averaging
+- `n_bins`: maximum bins for BigWig queries (default `2000`; raise for finer detail)
+- `strand = "R"`: negate the signal to display reverse-strand coverage below zero
 - `y_range`: fix y-axis limits, e.g. `c(0, 50)`
+
+Region-filtered local or remote BigWig inputs use `megadepth` for faster bin queries. Install its
+command-line binary once with `megadepth::install_megadepth()` after installing the package.
 
 ---
 
@@ -96,12 +115,12 @@ track_cov <- ez_coverage(
 Plot gene models from a GTF file, TxDb object, or a data frame.
 
 ```r
-# From a data frame (must have seqnames, start, end, strand, type, gene_id, transcript_id)
+# From a data frame (must have seqnames, start, end, strand, type, gene_id)
 genes_df <- data.frame(
   seqnames      = "chr1",
   start         = c(100050, 100200),
   end           = c(100150, 100350),
-  strand        = factor(c("+", "+"), levels = c("-", "+", "Unknown")),
+  strand        = factor(c("+", "+"), levels = c("-", "+", "*")),
   type          = "exon",
   gene_id       = "GENE1",
   transcript_id = "TX1",
@@ -127,10 +146,19 @@ track_gene <- ez_gene(txdb, gene = "PTPRC", gene_db = txdb)
 - `exon_fill`, `exon_color`, `intron_color`: explicit colors (bypasses strand-based coloring)
 - Default colors: plus strand = `"green4"`, minus strand = `"orange2"`
 
-**Strand factor levels pitfall:** If you build the data frame manually, use:
+Gene annotations should use `"+"` and `"-"` strand values. If a factor is desired, use:
 ```r
-strand = factor(strand_vec, levels = c("-", "+", "Unknown"))
+strand = factor(strand_vec, levels = c("-", "+", "*"))
 ```
+
+GTF/GFF paths are standardized through `import_gtf()` before plotting. It returns a data frame
+with `seqnames`, `start`, `end`, `strand`, `type`, `gene_id`, `gene_name`, and `transcript_id`.
+The default retained feature types include genes, exons, transcripts, CDS, and start/stop codons;
+use `features = "all"` to retain every feature. Supply `region` to import only a locus.
+
+Gene labels support `label_style = "auto"`, `"simple"`, `"repel"`, or `"none"`;
+`"repel"` requires the optional `ggrepel` package. Use `max_labels` and `label_priority`
+to limit labels in dense loci.
 
 ---
 
@@ -198,12 +226,12 @@ Plot association statistics (e.g. GWAS -log10 p-values).
 
 ```r
 manhattan_df <- data.frame(
-  seqnames = rep("chr1", 50),
-  start    = seq(100000, 100000 + 49 * 200, by = 200),
-  end      = seq(100001, 100001 + 49 * 200, by = 200),
-  score    = rexp(50, rate = 0.3)
+  CHR = rep(1:3, each = 50),
+  BP  = rep(seq(100000, 109800, by = 200), 3),
+  P   = runif(150, 1e-8, 1),
+  SNP = paste0("rs", seq_len(150))
 )
-track_manh <- ez_manhattan(manhattan_df, region = region)
+track_manh <- ez_manhattan(manhattan_df)
 ```
 
 ---
@@ -233,8 +261,65 @@ track_hic <- ez_hic(hic_df, region = region, resolution = 200, style = "square")
 - `resolution`: bin size in bp (default `10000`)
 - `style`: `"triangle"` (default) | `"square"`
 - `palette`: `"cooler"` (default) | `"ylgnbu"` | `"viridis"` | `"bwr"`
-- `transform`: `"identity"` | `"log10"` (default) | `"log2"` | `"sqrt"`
+- `transform`: `"identity"` (default) | `"log10"` | `"log2"` | `"sqrt"`
 - `max_distance`: trim triangle to a max interaction distance (bp)
+- `show_diagonal`: whether to include diagonal/self-interactions (default `TRUE`)
+- `rasterize = TRUE`: optionally rasterize large matrices when `ggrastr` is installed
+
+---
+
+### Nucleotide Sequence Track — `ez_sequence()`
+
+Fetch reference sequence from a BSgenome object and render one base per genomic position.
+The relevant BSgenome data package must be installed separately (for example
+`BSgenome.Hsapiens.UCSC.hg38`).
+
+```r
+library(BSgenome.Hsapiens.UCSC.hg38)
+seq_track <- ez_sequence(
+  Hsapiens,
+  region = "chr1:1000000-1000050"
+)
+
+# Colored tiles with letters; customize selected base colors
+seq_tiles <- ez_sequence(
+  Hsapiens,
+  region = "chr1:1000000-1000050",
+  style = "tile",
+  colors = c(A = "purple", T = "pink")
+)
+```
+
+**Key parameters:**
+- `style`: `"text"` (default; colored letters) or `"tile"` (colored base tiles)
+- `show_labels`: `TRUE`, `FALSE`, or `"auto"`; auto labels only regions up to `max_label_bp`
+- `colors`: named base-color overrides for A, C, G, T, and N
+- `gene`, `gene_db`, `extend`, `extend_type`: optionally resolve the region from a gene
+
+---
+
+### Regional GWAS / LocusZoom — `ez_locusZoom()`
+
+Use for a single locus; use `ez_manhattan()` for genome-wide, multi-chromosome results.
+Input is a GWAS data frame and supports common GWAS columns (`CHR`, `BP`, `P`, `SNP`) as well as
+GRanges-style column names, with automatic detection or explicit `chr`, `bp`, `p`, and `snp`.
+
+```r
+regional <- ez_locusZoom(
+  gwas_df,
+  region = "chr3:1000-100000",
+  r2 = ld_r2,
+  lead_snp = "rs96"
+)
+```
+
+`r2` colors points by linkage disequilibrium and must have one value per input row; the function
+subsets it when filtering to the region. `lead_snp`, `highlight_snps`, and `threshold_p` control
+variant highlighting and the significance line. Like other regional tracks, it can resolve a
+region using `gene` and `gene_db` and can be stacked with `vstack_plot()`.
+
+`ez_manhattan()` is for genome-wide data from multiple chromosomes. Regional `region`/`gene`
+arguments on `ez_manhattan()` are deprecated; use `ez_locusZoom()` instead.
 
 ---
 
@@ -272,31 +357,32 @@ track_sashimi <- ez_sashimi(
 
 ### Vertical stacking — `vstack_plot()`
 
-All tracks must use the **same region**. Pass them as a list or as `...` arguments.
+All tracks must use the **same region**. Pass each plot as a separate argument.
 
 ```r
 combined <- vstack_plot(
-  list(
-    coverage   = track_cov,
-    genes      = track_gene,
-    peaks      = track_feat,
-    arcs       = track_arc
-  ),
+  track_cov,
+  track_gene,
+  track_feat,
+  track_arc,
   region  = region,
-  heights = c(2, 1, 1, 1)   # one value per additional track (length = n_tracks - 1)
+  heights = c(2, 1, 1)   # one value per additional track (length = n_tracks - 1)
 )
 combined
 ```
 
-> **Important:** `heights` must have length **n_tracks − 1**, not n_tracks.
+Pass plots as separate arguments (not a list). `heights` must have length **n_tracks − 1**,
+not n_tracks. `region` reapplies the same genomic x-scale to each track.
 
 ### Horizontal stacking — `hstack_plot()`
 
 Side-by-side regions (no shared x-axis required).
 
 ```r
-combined_h <- hstack_plot(track_cov, track_gene, widths = c(2, 1))
+combined_h <- hstack_plot(track_cov, track_gene, widths = 2)
 ```
+
+`hstack_plot()` also takes separate plot arguments; `widths` has length **n_plots − 1**.
 
 ---
 
@@ -315,7 +401,8 @@ track <- add_text(track_cov, x = 100350, y = 20, label = "peak")
 
 ## Using Gene Name Instead of Coordinates
 
-Any `ez_*()` function accepts `gene =` + `gene_db =` to auto-resolve the region:
+Regional wrappers accept `gene =` + `gene_db =` to auto-resolve the region. Use a TxDb object,
+GTF/GFF path, or `import_gtf()` annotation data frame:
 
 ```r
 library(TxDb.Hsapiens.UCSC.hg38.knownGene)
@@ -353,7 +440,7 @@ tracks <- ez_coverage(
 
 genes <- ez_gene("hg38_genes.gtf", region = region, label = "gene_name")
 
-vstack_plot(list(tracks, genes), region = region, heights = c(3, 1))
+vstack_plot(tracks, genes, region = region, heights = c(3))
 ```
 
 ### Fix y-axis across samples for fair comparison
@@ -361,7 +448,7 @@ vstack_plot(list(tracks, genes), region = region, heights = c(3, 1))
 ```r
 t1 <- ez_coverage(df1, region = region, y_range = c(0, 50))
 t2 <- ez_coverage(df2, region = region, y_range = c(0, 50))
-vstack_plot(list(t1, t2), region = region, heights = c(1))
+vstack_plot(t1, t2, region = region, heights = c(1))
 ```
 
 ### Average biological replicates
@@ -381,7 +468,10 @@ track_avg <- ez_coverage(
 
 - **Same region for all tracks** — `vstack_plot()` relies on this; mismatched regions will produce misaligned x-axes.
 - **`heights` length** — must be `n_tracks − 1`. For 3 tracks pass `heights = c(2, 1)`.
-- **Strand factor levels** — when building gene data frames manually: `factor(strand_col, levels = c("-", "+", "Unknown"))`.
+- **Gene strand values** — use `"+"` or `"-"` (unknown values are also supported); factor levels are optional.
 - **Column names are exact** — `seqnames` not `chr`, `start` not `chromStart`. Wrappers look for these names specifically.
-- **Large files** — always supply `region =` to enable region-filtered import; loading the full genome into R is slow.
+- **Large files** — supply `region =` to enable region-filtered import; BigWig region queries use megadepth when available.
+- **GTF/GFF annotations** — use `import_gtf()` for a standardized annotation data frame, or pass the path directly to `ez_gene()`.
+- **GWAS scope** — use `ez_manhattan()` for multiple chromosomes and `ez_locusZoom()` for one region.
+- **Sequence tracks** — `ez_sequence()` needs a compatible, separately installed BSgenome reference package.
 - **ggplot2 composability** — every `ez_*()` result is a plain ggplot object. Add `+ theme(...)`, `+ ggtitle(...)`, etc. freely.

@@ -38,6 +38,43 @@ test_that("ez_manhattan creates genome-wide Manhattan plots", {
   expect_true(length(p4$layers) > 0)
 })
 
+test_that("ez_manhattan preserves integer positions across all 22 chromosomes", {
+  test_data <- data.frame(
+    CHR = rep(1:22, each = 2),
+    BP = rep(c(100000000L, 200000000L), 22),
+    pval_nominal = rep(c(0.1, 0.01), 22),
+    variant_id = paste0("rs", 1:44)
+  )
+  highlight_data <- data.frame(
+    CHR = 22L,
+    BP = 200000000L,
+    P = 0.01
+  )
+  expected_bp <- rep((0:21) * 200000000, each = 2) + test_data$BP
+
+  expect_no_warning(
+    plot <- ez_manhattan(
+      test_data,
+      chr = "CHR",
+      bp = "BP",
+      p = "pval_nominal",
+      snp = "variant_id",
+      highlight_snps = highlight_data
+    )
+  )
+  expect_equal(plot$layers[[1]]$data$BP, expected_bp)
+  expect_equal(plot$layers[[2]]$data$BP, 4400000000)
+  expect_equal(test_data$BP, rep(c(100000000L, 200000000L), 22))
+
+  expect_no_warning(built <- ggplot2::ggplot_build(plot))
+  expect_equal(built$data[[1]]$x, expected_bp)
+  expect_equal(nrow(built$data[[1]]), nrow(test_data))
+  x_axis <- built$layout$panel_params[[1]]$x
+  expect_equal(as.character(x_axis$get_labels()), as.character(1:22))
+  expect_equal(x_axis$get_breaks(), (0:21) * 200000000 + 150000000)
+  expect_no_warning(ggplot2::ggplotGrob(plot))
+})
+
 test_that("ez_manhattan errors on single-chromosome data", {
   # Single chromosome data should error
   single_chr_data <- data.frame(

@@ -75,9 +75,11 @@ It provides a flexible interface with support for grouping and multiple tracks.<
 <span>  border <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show_legend <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  label_chr <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  average <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  summary_fun <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"mean"</span>, <span class="st">"median"</span>, <span class="st">"max"</span>, <span class="st">"min"</span>, <span class="st">"sum"</span><span class="op">)</span>,</span>
 <span>  n_bins <span class="op">=</span> <span class="fl">2000L</span>,</span>
+<span>  strand <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"None"</span>, <span class="st">"F"</span>, <span class="st">"R"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -97,13 +99,15 @@ Either <code>region</code> or <code>gene</code> (with <code>gene_db</code>) must
 
 <dt id="arg-gene">gene<a class="anchor" aria-label="anchor" href="#arg-gene"></a></dt>
 <dd><p>Gene name/symbol to look up (e.g., "PTPRC", "TP53").
-When provided, the region is automatically determined from the gene coordinates
-in <code>gene_db</code>. Either <code>region</code> or <code>gene</code> must be provided.</p></dd>
+When provided, the region is automatically determined from the gene coordinates.
+If <code>gene_db</code> is not specified, uses a data frame from <code>input</code> if available (recommended).
+Either <code>region</code> or <code>gene</code> must be provided.</p></dd>
 
 
 <dt id="arg-gene-db">gene_db<a class="anchor" aria-label="anchor" href="#arg-gene-db"></a></dt>
-<dd><p>TxDb object for gene coordinate lookup when using <code>gene</code> parameter
-(e.g., TxDb.Hsapiens.UCSC.hg38.knownGene).</p></dd>
+<dd><p>Optional. TxDb object, GTF/GFF file path, or data frame for gene coordinate
+lookup when using <code>gene</code> parameter. If NULL (default) and <code>input</code> is a data frame,
+uses <code>input</code> for lookup. Only required if <code>input</code> is not a data frame annotation.</p></dd>
 
 
 <dt id="arg-org-db">org_db<a class="anchor" aria-label="anchor" href="#arg-org-db"></a></dt>
@@ -188,6 +192,11 @@ to eliminate white-line rendering artifacts. Only affects <code>type = "area"</c
 (e.g., "Chr1"). Set to <code>FALSE</code> to suppress the x-axis label.</p></dd>
 
 
+<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p>Logical. If <code>TRUE</code>, print megadepth progress output for BigWig
+imports. If <code>FALSE</code> (default), suppress routine messages.</p></dd>
+
+
 <dt id="arg-average">average<a class="anchor" aria-label="anchor" href="#arg-average"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, averages overlapping tracks into a single
 track before plotting. Applies when <code>input</code> is a character vector of
@@ -206,6 +215,12 @@ Uses <code><a href="average_coverage.html">average_coverage()</a></code> interna
 <dd><p>Maximum number of bins used when reading BigWig
 files via megadepth (default: 2000). Increase for finer detail, decrease
 for faster plotting.</p></dd>
+
+
+<dt id="arg-strand">strand<a class="anchor" aria-label="anchor" href="#arg-strand"></a></dt>
+<dd><p>Strand to display: <code>"None"</code> (default, no operation), <code>"F"</code> (forward,
+no operation), or <code>"R"</code> (reverse — negates the coverage signal so it plots
+below zero). Useful for creating paired forward/reverse strand tracks.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -280,7 +295,7 @@ for faster plotting.</p></dd>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.3.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

@@ -69,7 +69,7 @@ instead, explicitly set <code>exon_color</code>, <code>exon_fill</code>, and <co
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ez_gene</span><span class="op">(</span></span>
-<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">input</span>,</span>
 <span>  region <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  gene <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  gene_db <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -93,6 +93,7 @@ instead, explicitly set <code>exon_color</code>, <code>exon_fill</code>, and <co
 <span>  repel_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  border <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  label_chr <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  auto_import <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -101,7 +102,7 @@ instead, explicitly set <code>exon_color</code>, <code>exon_fill</code>, and <co
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
+<dl><dt id="arg-input">input<a class="anchor" aria-label="anchor" href="#arg-input"></a></dt>
 <dd><p>Input data source, which can be:</p><ul><li><p>A file path to a GTF/GFF file</p></li>
 <li><p>A TxDb object from the GenomicFeatures package</p></li>
 <li><p>A data frame with gene annotation data</p></li>
@@ -116,13 +117,15 @@ must be provided.</p></dd>
 
 <dt id="arg-gene">gene<a class="anchor" aria-label="anchor" href="#arg-gene"></a></dt>
 <dd><p>Gene name/symbol to look up (e.g., "PTPRC", "TP53").
-When provided, the region is automatically determined from the gene coordinates
-in <code>gene_db</code>. Either <code>region</code> or <code>gene</code> must be provided.</p></dd>
+When provided, the region is automatically determined from the gene coordinates.
+If <code>gene_db</code> is not specified, <code>input</code> is used for coordinate lookup (recommended).
+Either <code>region</code> or <code>gene</code> must be provided.</p></dd>
 
 
 <dt id="arg-gene-db">gene_db<a class="anchor" aria-label="anchor" href="#arg-gene-db"></a></dt>
-<dd><p>TxDb object for gene coordinate lookup when using <code>gene</code> parameter.
-Can be the same as <code>data</code> if <code>data</code> is also a TxDb.</p></dd>
+<dd><p>Optional. TxDb object, GTF/GFF file path, or data frame for gene coordinate
+lookup when using <code>gene</code> parameter. If NULL (default), uses <code>input</code> for lookup.
+Only required if you want to use a different annotation source than <code>input</code>.</p></dd>
 
 
 <dt id="arg-org-db">org_db<a class="anchor" aria-label="anchor" href="#arg-org-db"></a></dt>
@@ -205,7 +208,7 @@ When set, labels are filtered based on label_priority.</p></dd>
 <dt id="arg-label-priority">label_priority<a class="anchor" aria-label="anchor" href="#arg-label-priority"></a></dt>
 <dd><p>Priority criterion for filtering labels when max_labels is set.
 Options: "length" (default, prioritizes longer genes), "name" (alphabetical),
-or a column name in the data to sort by.</p></dd>
+or a column name in the input to sort by.</p></dd>
 
 
 <dt id="arg-repel-args">repel_args<a class="anchor" aria-label="anchor" href="#arg-repel-args"></a></dt>
@@ -227,6 +230,12 @@ Default: FALSE</p></dd>
 (e.g., "Chr1"). Set to <code>FALSE</code> to suppress the x-axis label.</p></dd>
 
 
+<dt id="arg-auto-import">auto_import<a class="anchor" aria-label="anchor" href="#arg-auto-import"></a></dt>
+<dd><p>Logical. If TRUE (default), automatically imports GTF/GFF files
+passed as character file paths. Set to FALSE to disable auto-import and treat
+character input as a literal file path for rtracklayer import. Default: TRUE</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments passed to <code><a href="geom_gene.html">geom_gene()</a></code>. Note that <code>color</code>
 and <code>colour</code> arguments are ignored; use <code>exon_color</code>, <code>exon_fill</code>, and
@@ -239,7 +248,7 @@ and <code>colour</code> arguments are ignored; use <code>exon_color</code>, <cod
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The function automatically processes different input types:</p><ul><li><p>For GTF/GFF files: Uses rtracklayer to import and process the data</p></li>
+    <p>The function automatically processes different input types:</p><ul><li><p>For GTF/GFF files: Uses rtracklayer to import and process the input</p></li>
 <li><p>For TxDb objects: Extracts gene models using GenomicFeatures</p></li>
 <li><p>For data frames: Expects columns for chromosome, start, end, strand, and type</p></li>
 </ul><p>The visualization includes:</p><ul><li><p>Exons as filled rectangles</p></li>
@@ -348,7 +357,7 @@ prioritized by <code>label_priority</code> (gene length by default).</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.3.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

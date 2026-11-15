@@ -57,7 +57,7 @@ It provides a high-level interface supporting both square heatmap and triangle
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ez_hic</span><span class="op">(</span></span>
-<span>  <span class="va">data</span>,</span>
+<span>  <span class="va">input</span>,</span>
 <span>  region <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  gene <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  gene_db <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -83,14 +83,7 @@ It provides a high-level interface supporting both square heatmap and triangle
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>Input data. Can be:</p><ul><li><p>A matrix: Dense contact matrix</p></li>
-<li><p>A data frame: Sparse format with (pos1, pos2, score) or (bin1, bin2, score)</p></li>
-<li><p>A file path: Tab-delimited matrix file</p></li>
-</ul></dd>
-
-
-<dt id="arg-region">region<a class="anchor" aria-label="anchor" href="#arg-region"></a></dt>
+<dl><dt id="arg-region">region<a class="anchor" aria-label="anchor" href="#arg-region"></a></dt>
 <dd><p>Genomic region to display (e.g., "chr1:1000000-2000000").
 Either <code>region</code> or <code>gene</code> (with <code>gene_db</code>) must be provided.</p></dd>
 
@@ -170,6 +163,13 @@ Hi-C layer for better performance with large matrices. Default: FALSE</p></dd>
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments passed to geom_hic or geom_hic_triangle</p></dd>
 
+
+<dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
+<dd><p>Input data. Can be:</p><ul><li><p>A matrix: Dense contact matrix</p></li>
+<li><p>A data frame: Sparse format with (pos1, pos2, score) or (bin1, bin2, score)</p></li>
+<li><p>A file path: Tab-delimited matrix file</p></li>
+</ul></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -225,7 +225,7 @@ Hi-C layer for better performance with large matrices. Default: FALSE</p></dd>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.3.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>
