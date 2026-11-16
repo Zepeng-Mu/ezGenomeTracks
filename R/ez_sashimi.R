@@ -35,8 +35,10 @@
 #'   even down), "up" (all arcs above coverage), or "down" (all arcs below zero line)
 #' @param junction_curvature Curvature of junction arcs (0-1). Higher values create more
 #'   pronounced curves. Default: 0.05
-#' @param height_factor Height of arcs as proportion of genomic distance span.
-#'   Higher values create taller arcs. Default: 0.05
+#' @param height_factor `"auto"` (default) chooses per-junction heights from cluster
+#'   length and shared coverage height. A finite, non-negative numeric value instead
+#'   sets the control-point height as a proportion of junction length; higher values
+#'   create taller arcs. Use `0.05` to retain the previous default behavior.
 #' @param alpha Transparency for both coverage and junction arcs (0-1). Default: 1
 #' @param score_transform Transformation for junction scores when mapping to line width:
 #'   "identity" (no transformation), "log10", or "sqrt". Default: "identity"
@@ -68,6 +70,16 @@
 #' positions. For "down" direction, arcs extend below the zero line. The "alternate"
 #' mode assigns alternating directions to junctions sorted by start position, which
 #' helps reduce visual overlap.
+#'
+#' Automatic heights use unique junctions pooled across tracks. Overlapping
+#' junction intervals form clusters, including nested and transitive overlaps.
+#' For junction length `L`, the reference length `W` is the larger of its cluster
+#' span and 25% of the displayed region span. The control-point height is
+#' `C * max(0.10, min(0.50, 0.50 * sqrt(L / W)))`, where `C` is the maximum
+#' coverage across tracks. If coverage is entirely zero or absent, `C = 1` is used;
+#' zero-length junctions have zero height. Identical junctions use identical heights
+#' across tracks, regardless of their scores. For equal-height endpoints, the visible
+#' curve excursion is 75% of the control-point height.
 #'
 #' Junction scores are mapped to line width using the specified transformation.
 #' Use "log10" or "sqrt" for data with wide score ranges to prevent very thick lines.
@@ -113,7 +125,7 @@ ez_sashimi <- function(
   coverage_fill = NULL,
   junction_direction = c("alternate", "up", "down"),
   junction_curvature = 0.05,
-  height_factor = 0.05,
+  height_factor = "auto",
   alpha = 1,
   score_transform = c("identity", "log10", "sqrt"),
   linewidth_range = c(0.1, 1.5),
@@ -144,9 +156,10 @@ ez_sashimi <- function(
   facet_label_position <- match.arg(facet_label_position)
 
   stopifnot(
-    "height_factor must be a finite, non-negative numeric scalar" =
-      is.numeric(height_factor) && length(height_factor) == 1 &&
-      is.finite(height_factor) && height_factor >= 0,
+    "height_factor must be 'auto' or a finite, non-negative numeric scalar" =
+      identical(height_factor, "auto") ||
+      (is.numeric(height_factor) && length(height_factor) == 1 &&
+        is.finite(height_factor) && height_factor >= 0),
     "alpha must be between 0 and 1" = alpha >= 0 && alpha <= 1,
     "linewidth_range must be a numeric vector of length 2" = is.numeric(
       linewidth_range
@@ -181,6 +194,9 @@ ez_sashimi <- function(
 
   coverage_df <- processed$coverage_df
   junction_df <- processed$junction_df
+  junction_df$arc_height <- .resolve_sashimi_arc_heights(
+    coverage_df, junction_df, region, height_factor
+  )
 
   # Determine if we have multiple tracks
   has_track <- "track" %in% colnames(coverage_df)
@@ -250,10 +266,10 @@ ez_sashimi <- function(
                 end2 = end2,
                 y = y_start,
                 yend = y_end,
+                arc_height = .data$arc_height,
                 linewidth = score_transformed
               ),
               curvature = junction_curvature,
-              height_factor = height_factor,
               direction = "up",
               color = track_color,
               alpha = alpha
@@ -271,10 +287,10 @@ ez_sashimi <- function(
                 end2 = end2,
                 y = y_start,
                 yend = y_end,
+                arc_height = .data$arc_height,
                 linewidth = score_transformed
               ),
               curvature = junction_curvature,
-              height_factor = height_factor,
               direction = "down",
               color = track_color,
               alpha = alpha
@@ -312,10 +328,10 @@ ez_sashimi <- function(
               end2 = end2,
               y = y_start,
               yend = y_end,
+              arc_height = .data$arc_height,
               linewidth = score_transformed
             ),
             curvature = junction_curvature,
-            height_factor = height_factor,
             direction = "up",
             color = plot_colors,
             alpha = alpha
@@ -333,10 +349,10 @@ ez_sashimi <- function(
               end2 = end2,
               y = y_start,
               yend = y_end,
+              arc_height = .data$arc_height,
               linewidth = score_transformed
             ),
             curvature = junction_curvature,
-            height_factor = height_factor,
             direction = "down",
             color = plot_colors,
             alpha = alpha
@@ -363,12 +379,10 @@ ez_sashimi <- function(
       junction_df <- junction_df |>
         dplyr::mutate(
           label_x = (start1 + start2) / 2,
-          arc_span = abs(start2 - start1),
-          arc_peak = arc_span * height_factor,
           label_y = ifelse(
             arc_direction == "up",
-            (y_start + y_end) / 2 + 0.75 * arc_peak,
-            (y_start + y_end) / 2 - 0.75 * arc_peak
+            (y_start + y_end) / 2 + 0.75 * arc_height,
+            (y_start + y_end) / 2 - 0.75 * arc_height
           ),
           label_vjust = 0.5
         )
@@ -388,7 +402,7 @@ ez_sashimi <- function(
     }
   }
 
-  y_limits <- .calculate_sashimi_ylim(coverage_df, junction_df, height_factor)
+  y_limits <- .calculate_sashimi_ylim(coverage_df, junction_df)
 
   # Apply theme and scales
   p <- p +

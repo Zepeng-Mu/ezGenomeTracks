@@ -18,7 +18,7 @@ ez_sashimi(
   coverage_fill = NULL,
   junction_direction = c("alternate", "up", "down"),
   junction_curvature = 0.05,
-  height_factor = 0.05,
+  height_factor = "auto",
   alpha = 1,
   score_transform = c("identity", "log10", "sqrt"),
   linewidth_range = c(0.1, 1.5),
@@ -79,8 +79,10 @@ even down), "up" (all arcs above coverage), or "down" (all arcs below zero line)
 \item{junction_curvature}{Curvature of junction arcs (0-1). Higher values create more
 pronounced curves. Default: 0.05}
 
-\item{height_factor}{Height of arcs as proportion of genomic distance span.
-Higher values create taller arcs. Default: 0.05}
+\item{height_factor}{\code{"auto"} (default) chooses per-junction heights from cluster
+length and shared coverage height. A finite, non-negative numeric value instead
+sets the control-point height as a proportion of junction length; higher values
+create taller arcs. Use \code{0.05} to retain the previous default behavior.}
 
 \item{alpha}{Transparency for both coverage and junction arcs (0-1). Default: 1}
 
@@ -130,6 +132,16 @@ For "up" direction, arc endpoints are positioned at the coverage height at those
 positions. For "down" direction, arcs extend below the zero line. The "alternate"
 mode assigns alternating directions to junctions sorted by start position, which
 helps reduce visual overlap.
+
+Automatic heights use unique junctions pooled across tracks. Overlapping
+junction intervals form clusters, including nested and transitive overlaps.
+For junction length \code{L}, the reference length \code{W} is the larger of its cluster
+span and 25\% of the displayed region span. The control-point height is
+\code{C * max(0.10, min(0.50, 0.50 * sqrt(L / W)))}, where \code{C} is the maximum
+coverage across tracks. If coverage is entirely zero or absent, \code{C = 1} is used;
+zero-length junctions have zero height. Identical junctions use identical heights
+across tracks, regardless of their scores. For equal-height endpoints, the visible
+curve excursion is 75\% of the control-point height.
 
 Junction scores are mapped to line width using the specified transformation.
 Use "log10" or "sqrt" for data with wide score ranges to prevent very thick lines.

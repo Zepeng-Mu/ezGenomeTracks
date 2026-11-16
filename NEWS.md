@@ -1,3 +1,15 @@
+# ezGenomeTracks 0.0.17
+
+## Changes
+
+* Made `height_factor = "auto"` the default in `ez_sashimi()`, using bounded
+  square-root heights based on pooled junction clusters and shared coverage.
+  A viewport safeguard prevents small clusters from receiving excessive heights.
+* Retained numeric `height_factor` values as manual overrides; use `0.05` for
+  the previous default behavior.
+* Added an optional `arc_height` aesthetic to `geom_link()` so curves, labels,
+  and sashimi y-axis limits use the same resolved junction heights.
+
 # ezGenomeTracks 0.0.16
 
 ## Changes

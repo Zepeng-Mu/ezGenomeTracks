@@ -15,6 +15,11 @@
 #'   `color = "black"`, `linewidth = 0.8`, or `alpha = 0.6`.
 #'
 #' @return A ggplot2 layer that can be added to a plot.
+#' @details
+#' An optional `arc_height` aesthetic specifies a non-negative Bezier control-point
+#' offset in y-data units for each link, overriding `height_factor`. The `direction`
+#' parameter determines the sign of that offset. For equal-height endpoints, the
+#' visible curve excursion is 75% of the control-point offset.
 #' @export
 #' @importFrom ggplot2 GeomCurve layer aes ggproto Geom arrow unit
 #' @importFrom methods is
@@ -113,7 +118,7 @@ GeomLink <- ggproto(
   "GeomLink",
   Geom,
   required_aes = c("start1", "end1", "start2", "end2"),
-  optional_aes = c("y", "yend"),
+  optional_aes = c("y", "yend", "arc_height"),
   setup_params = function(data, params) {
     # Set up arrow if requested
     if (params$arrow_length > 0) {
@@ -141,7 +146,14 @@ GeomLink <- ggproto(
 
     # Calculate arc height for each link based on genomic distance
     x_span <- abs(data$xend - data$x)
-    arc_height <- x_span * params$height_factor
+    arc_height <- if ("arc_height" %in% names(data)) {
+      if (any(data$arc_height < 0, na.rm = TRUE)) {
+        stop("arc_height must be non-negative")
+      }
+      data$arc_height
+    } else {
+      x_span * params$height_factor
+    }
 
     # Set direction: down = negative y, up = positive y
     if (is.null(params$direction)) {

@@ -1,5 +1,35 @@
 # ezGenomeTracks - Helper functions (split from helpers.R)
 
+.resolve_sashimi_arc_heights <- function(coverage_df, junction_df, region, height_factor) {
+  spans <- abs(junction_df$start2 - junction_df$start1)
+  if (!identical(height_factor, "auto")) return(spans * height_factor)
+  if (nrow(junction_df) == 0) return(numeric(0))
+
+  starts <- pmin(junction_df$start1, junction_df$start2)
+  ends <- pmax(junction_df$start1, junction_df$start2)
+  coords <- unique(data.frame(start = starts, end = ends))
+  coords <- coords[order(coords$start, coords$end), ]
+  # The running end keeps nested and transitively overlapping junctions together.
+  cluster <- cumsum(c(
+    TRUE, coords$start[-1] > cummax(coords$end)[-nrow(coords)]
+  ))
+  cluster_spans <- vapply(split(seq_len(nrow(coords)), cluster), function(i) {
+    max(coords$end[i]) - min(coords$start[i])
+  }, numeric(1))
+
+  region_gr <- parse_region(region)
+  region_span <- max(1, GenomicRanges::end(region_gr) - GenomicRanges::start(region_gr))
+  reference_span <- pmax(unname(cluster_spans[cluster]), 0.25 * region_span)
+  coverage_height <- max(c(0, coverage_df$score), na.rm = TRUE)
+  if (coverage_height == 0) coverage_height <- 1
+
+  heights <- coverage_height * pmax(
+    0.10, pmin(0.50, 0.50 * sqrt((coords$end - coords$start) / reference_span))
+  )
+  heights[coords$start == coords$end] <- 0
+  heights[match(paste(starts, ends), paste(coords$start, coords$end))]
+}
+
 # Exact y-range of a cubic with control points y0, y0 + h, y1 + h, y1.
 .sashimi_arc_range <- function(y_start, y_end, arc_height) {
   delta <- y_end - y_start
@@ -20,9 +50,9 @@
   range(c(y_start, y_end, y))
 }
 
-.calculate_sashimi_ylim <- function(coverage_df, junction_df, height_factor) {
+.calculate_sashimi_ylim <- function(coverage_df, junction_df) {
   arc_bounds <- vapply(seq_len(nrow(junction_df)), function(i) {
-    h <- abs(junction_df$start2[i] - junction_df$start1[i]) * height_factor
+    h <- junction_df$arc_height[i]
     if (junction_df$arc_direction[i] == "down") h <- -h
     .sashimi_arc_range(junction_df$y_start[i], junction_df$y_end[i], h)
   }, numeric(2))

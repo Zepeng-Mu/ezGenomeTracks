@@ -104,6 +104,12 @@ A ggplot2 layer that can be added to a plot.
 This function creates a geom for genomic interaction links, such as chromatin loops,
 eQTL links, or sashimi plots. It displays the interactions as bezier curves.
 }
+\details{
+An optional \code{arc_height} aesthetic specifies a non-negative Bezier control-point
+offset in y-data units for each link, overriding \code{height_factor}. The \code{direction}
+parameter determines the sign of that offset. For equal-height endpoints, the
+visible curve excursion is 75\% of the control-point offset.
+}
 \examples{
 \dontrun{
 library(ggplot2)

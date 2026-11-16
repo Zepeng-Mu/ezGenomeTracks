@@ -82,6 +82,12 @@ ez_sashimi(
 
 We can plot multiple track together as we do for `ez_coverage`.
 
+By default, `height_factor = "auto"` chooses bounded square-root junction heights
+relative to the coverage maximum and each junction cluster's span. Heights are
+shared across tracks, with a viewport safeguard for small clusters. A numeric
+`height_factor`, such as `0.03` in the single-track example above, retains manual
+length-proportional sizing.
+
 ```{r}
 ez_sashimi(
   coverage_data = list(bw0, bw1, bw2),
@@ -91,7 +97,6 @@ ez_sashimi(
     link2 |> dplyr::mutate(score = signif(score, 3))
   ),
   linewidth_range = c(0.1, 0.5),
-  height_factor = 0.03,
   region = "chr2:231107879-231115507",
   junction_curvature = 0.03,
   colors = c("purple2", "orange2", "blue2")
