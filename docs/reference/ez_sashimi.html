@@ -11,7 +11,7 @@ Supports the same flexible input types as ez_coverage."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">ezGenomeTracks</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.17</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@ Supports the same flexible input types as <code><a href="ez_coverage.html">ez_co
 <span>  coverage_fill <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  junction_direction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"alternate"</span>, <span class="st">"up"</span>, <span class="st">"down"</span><span class="op">)</span>,</span>
 <span>  junction_curvature <span class="op">=</span> <span class="fl">0.05</span>,</span>
-<span>  height_factor <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>  height_factor <span class="op">=</span> <span class="st">"auto"</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  score_transform <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"identity"</span>, <span class="st">"log10"</span>, <span class="st">"sqrt"</span><span class="op">)</span>,</span>
 <span>  linewidth_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">1.5</span><span class="op">)</span>,</span>
@@ -160,8 +160,10 @@ pronounced curves. Default: 0.05</p></dd>
 
 
 <dt id="arg-height-factor">height_factor<a class="anchor" aria-label="anchor" href="#arg-height-factor"></a></dt>
-<dd><p>Height of arcs as proportion of genomic distance span.
-Higher values create taller arcs. Default: 0.05</p></dd>
+<dd><p><code>"auto"</code> (default) chooses per-junction heights from cluster
+length and shared coverage height. A finite, non-negative numeric value instead
+sets the control-point height as a proportion of junction length; higher values
+create taller arcs. Use <code>0.05</code> to retain the previous default behavior.</p></dd>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
@@ -229,11 +231,23 @@ proportional to the number of supporting reads (score)</p></li>
 positions. For "down" direction, arcs extend below the zero line. The "alternate"
 mode assigns alternating directions to junctions sorted by start position, which
 helps reduce visual overlap.</p>
+<p>Automatic heights use unique junctions pooled across tracks. Overlapping
+junction intervals form clusters, including nested and transitive overlaps.
+For junction length <code>L</code>, the reference length <code>W</code> is the larger of its cluster
+span and 25% of the displayed region span. The control-point height is
+<code>C * max(0.10, min(0.50, 0.50 * sqrt(L / W)))</code>, where <code>C</code> is the maximum
+coverage across tracks. If coverage is entirely zero or absent, <code>C = 1</code> is used;
+zero-length junctions have zero height. Identical junctions use identical heights
+across tracks, regardless of their scores. For equal-height endpoints, the visible
+curve excursion is 75% of the control-point height.</p>
 <p>Junction scores are mapped to line width using the specified transformation.
 Use "log10" or "sqrt" for data with wide score ranges to prevent very thick lines.</p>
 <p>For multi-track visualization, provide named lists for both coverage_data and
 junction_data with matching names. Each track will be displayed as a separate
 facet with its own coverage and junction arcs.</p>
+<p>All tracks share y-axis limits fitted to the coverage and actual junction
+curve extrema. A single 5% padding allowance on each side provides space for
+junction labels and line widths, without additional automatic y-axis expansion.</p>
     </div>
 
     <div class="section level2">

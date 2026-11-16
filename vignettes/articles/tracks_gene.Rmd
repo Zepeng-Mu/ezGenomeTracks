@@ -26,12 +26,18 @@ txdb <- TxDb.Hsapiens.UCSC.hg38.knownGene
 
 ## Plot genes with `ez_gene`
 
-By default, `ez_gene` detects an `org.Hs.eg.db` object in the work space, converts Ensembl gene name to gene symbols, seperates genes by strand.
+By default, `ez_gene` detects an `org.Hs.eg.db` object in the work space, converts Ensembl gene name to gene symbols, seperates genes by their strands.
 
 ```{r, fig.height=1}
 geneRegion <- "chr10:6,012,410-6,063,160"
 
-ez_gene(data = txdb, geneRegion)
+ez_gene(input = txdb, region = geneRegion)
+```
+
+Alternatively, you can just use the gene name to plot the region around the gene body.
+
+```{r}
+ez_gene(input = txdb, gene = "IL2RA")
 ```
 
 ## Advanced usage
@@ -45,5 +51,5 @@ geneDf <- ezGenomeTracks:::extract_txdb_data(
   region_gr = ezGenomeTracks::parse_region(geneRegion)
 )
 
-ez_gene(data = geneDf, geneRegion)
+ez_gene(input = geneDf, region = geneRegion)
 ```

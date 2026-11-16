@@ -118,9 +118,9 @@ Default: FALSE}
 \item{label_chr}{Logical. If \code{TRUE} (default), labels the x-axis with the chromosome name
 (e.g., "Chr1"). Set to \code{FALSE} to suppress the x-axis label.}
 
-\item{auto_import}{Logical. If TRUE (default), automatically imports GTF/GFF files
-passed as character file paths. Set to FALSE to disable auto-import and treat
-character input as a literal file path for rtracklayer import. Default: TRUE}
+\item{auto_import}{Deprecated. GTF/GFF file paths are always imported via
+\code{\link[=import_gtf]{import_gtf()}} to provide a standardized data-frame schema. This parameter
+is retained for backward compatibility and is ignored.}
 
 \item{...}{Additional arguments passed to \code{geom_gene()}. Note that \code{color}
 and \code{colour} arguments are ignored; use \code{exon_color}, \code{exon_fill}, and
@@ -142,7 +142,7 @@ instead, explicitly set \code{exon_color}, \code{exon_fill}, and \code{intron_co
 \details{
 The function automatically processes different input types:
 \itemize{
-\item For GTF/GFF files: Uses rtracklayer to import and process the input
+\item For GTF/GFF files: Uses \code{\link[=import_gtf]{import_gtf()}} to create a standardized annotation data frame
 \item For TxDb objects: Extracts gene models using GenomicFeatures
 \item For data frames: Expects columns for chromosome, start, end, strand, and type
 }

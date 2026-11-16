@@ -9,7 +9,7 @@ eQTL links, or sashimi plots. It displays the interactions as bezier curves."></
 
     <a class="navbar-brand me-2" href="../index.html">ezGenomeTracks</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.14</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.17</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -171,6 +171,13 @@ the default plot specification, e.g. <code><a href="https://ggplot2.tidyverse.or
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A ggplot2 layer that can be added to a plot.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>An optional <code>arc_height</code> aesthetic specifies a non-negative Bezier control-point
+offset in y-data units for each link, overriding <code>height_factor</code>. The <code>direction</code>
+parameter determines the sign of that offset. For equal-height endpoints, the
+visible curve excursion is 75% of the control-point offset.</p>
     </div>
 
     <div class="section level2">
