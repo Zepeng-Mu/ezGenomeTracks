@@ -1,5 +1,37 @@
 # ezGenomeTracks - Helper functions (split from helpers.R)
 
+# Exact y-range of a cubic with control points y0, y0 + h, y1 + h, y1.
+.sashimi_arc_range <- function(y_start, y_end, arc_height) {
+  delta <- y_end - y_start
+  if (delta == 0) {
+    t <- 0.5
+  } else {
+    root <- sqrt(delta^2 + arc_height^2)
+    b <- delta - arc_height
+    # Avoid cancellation when the endpoint heights are nearly equal.
+    q <- b + if (b >= 0) root else -root
+    t <- c(q / (2 * delta), -arc_height / q)
+    t <- t[t > 0 & t < 1]
+  }
+  y <- (1 - t)^3 * y_start +
+    3 * (1 - t)^2 * t * (y_start + arc_height) +
+    3 * (1 - t) * t^2 * (y_end + arc_height) +
+    t^3 * y_end
+  range(c(y_start, y_end, y))
+}
+
+.calculate_sashimi_ylim <- function(coverage_df, junction_df, height_factor) {
+  arc_bounds <- vapply(seq_len(nrow(junction_df)), function(i) {
+    h <- abs(junction_df$start2[i] - junction_df$start1[i]) * height_factor
+    if (junction_df$arc_direction[i] == "down") h <- -h
+    .sashimi_arc_range(junction_df$y_start[i], junction_df$y_end[i], h)
+  }, numeric(2))
+  bounds <- range(c(0, coverage_df$score, arc_bounds), na.rm = TRUE)
+  span <- diff(bounds)
+  padding <- 0.05 * if (span == 0) 1 else span
+  bounds + c(-padding, padding)
+}
+
 # Internal helper: Get coverage value at a genomic position
 # Finds the first overlapping coverage bin and returns max(score), or 0 if none.
 #

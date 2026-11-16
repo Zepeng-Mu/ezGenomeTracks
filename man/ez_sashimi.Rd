@@ -137,6 +137,10 @@ Use "log10" or "sqrt" for data with wide score ranges to prevent very thick line
 For multi-track visualization, provide named lists for both coverage_data and
 junction_data with matching names. Each track will be displayed as a separate
 facet with its own coverage and junction arcs.
+
+All tracks share y-axis limits fitted to the coverage and actual junction
+curve extrema. A single 5\% padding allowance on each side provides space for
+junction labels and line widths, without additional automatic y-axis expansion.
 }
 \examples{
 # Basic sashimi plot

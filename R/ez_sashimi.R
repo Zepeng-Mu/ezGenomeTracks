@@ -76,6 +76,10 @@
 #' junction_data with matching names. Each track will be displayed as a separate
 #' facet with its own coverage and junction arcs.
 #'
+#' All tracks share y-axis limits fitted to the coverage and actual junction
+#' curve extrema. A single 5% padding allowance on each side provides space for
+#' junction labels and line widths, without additional automatic y-axis expansion.
+#'
 #' @export
 #' @importFrom ggplot2 ggplot aes geom_label scale_linewidth_continuous coord_cartesian labs facet_wrap theme element_text unit scale_fill_manual element_rect
 #' @importFrom dplyr mutate group_by summarise
@@ -140,6 +144,9 @@ ez_sashimi <- function(
   facet_label_position <- match.arg(facet_label_position)
 
   stopifnot(
+    "height_factor must be a finite, non-negative numeric scalar" =
+      is.numeric(height_factor) && length(height_factor) == 1 &&
+      is.finite(height_factor) && height_factor >= 0,
     "alpha must be between 0 and 1" = alpha >= 0 && alpha <= 1,
     "linewidth_range must be a numeric vector of length 2" = is.numeric(
       linewidth_range
@@ -381,29 +388,14 @@ ez_sashimi <- function(
     }
   }
 
-  # Calculate y-axis limits to accommodate both coverage and arcs
-  max_coverage <- max(coverage_df$score, na.rm = TRUE)
-  if (nrow(junction_df) > 0) {
-    max_arc_height <- max(
-      abs(junction_df$start2 - junction_df$start1) * height_factor,
-      na.rm = TRUE
-    )
-    has_up_arcs <- any(junction_df$arc_direction == "up")
-    has_down_arcs <- any(junction_df$arc_direction == "down")
-
-    y_upper <- max_coverage +
-      if (has_up_arcs) max_arc_height * 1.5 else max_coverage * 0.1
-    y_lower <- if (has_down_arcs) -(max_arc_height * 1.5) else 0
-  } else {
-    y_upper <- max_coverage * 1.1
-    y_lower <- 0
-  }
+  y_limits <- .calculate_sashimi_ylim(coverage_df, junction_df, height_factor)
 
   # Apply theme and scales
   p <- p +
     ez_sashimi_theme(y_axis_style = y_axis_style) +
     scale_x_genome_region(region) +
-    ggplot2::coord_cartesian(ylim = c(y_lower, y_upper), clip = "off") +
+    ggplot2::scale_y_continuous(expand = c(0, 0)) +
+    ggplot2::coord_cartesian(ylim = y_limits, clip = "off") +
     ggplot2::labs(x = if (label_chr) paste0("Chr", chr) else NULL)
 
   # Apply border after theme

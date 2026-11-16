@@ -1,3 +1,12 @@
+# ezGenomeTracks 0.0.16
+
+## Changes
+
+* Reduced whitespace in `ez_sashimi()` by fitting shared y-axis limits to coverage
+  and actual junction curve extrema, with a single 5% padding allowance.
+* Added validation for finite, non-negative `height_factor` values and regression
+  coverage for unequal arc endpoints, multiple tracks, and zero-height plots.
+
 # ezGenomeTracks 0.0.15
 
 ## Changes
