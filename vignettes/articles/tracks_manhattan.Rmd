@@ -37,6 +37,21 @@ ez_manhattan(
 )
 ```
 
+### Label selected SNPs
+
+Pass the column containing the label text and the SNP IDs to label. This uses
+the optional `ggrepel` package to place labels and avoid overlap.
+
+```{r, eval = requireNamespace("ggrepel", quietly = TRUE)}
+selected_snps <- head(gwasResults$SNP, 3)
+ez_manhattan(
+  input = gwasResults,
+  snp = "SNP",
+  label = "SNP",
+  label_snps = selected_snps
+)
+```
+
 You can add a genome-wide significance threshold line:
 
 ```{r}

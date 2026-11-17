@@ -33,7 +33,9 @@ geom_manhattan(
   color_by = "auto",
   x_axis_label = NULL,
   y_axis_label = NULL,
-  ...
+  ...,
+  label = NULL,
+  label_snps = NULL
 )
 }
 \arguments{
@@ -110,6 +112,12 @@ Discrete columns use \code{colors} as a manual palette; continuous columns use a
 \item{y_axis_label}{Label for the y-axis (default: expression for -log10(P)).}
 
 \item{...}{Additional arguments passed to \code{ggplot2::geom_point()}.}
+
+\item{label}{Column name containing the text to display for labeled SNPs.
+Must be used with \code{label_snps}. Default: NULL.}
+
+\item{label_snps}{Character vector of SNP IDs to label. Requires \code{label} and
+a SNP identifier column. Default: NULL.}
 }
 \value{
 A list of \code{ggplot2} layers and scales.

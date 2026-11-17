@@ -39,6 +39,10 @@
 #' @param highlight_snps Data frame of SNPs to highlight, with columns matching chr, bp, and p.
 #' @param highlight_color Color for highlighted SNPs (default: "purple").
 #' @param highlight_shape Shape for highlighted SNPs (default: 18).
+#' @param label Column name containing the text to display for labeled SNPs.
+#'   Must be used with `label_snps`. Default: NULL.
+#' @param label_snps Character vector of SNP IDs to label. Requires `label` and
+#'   a SNP identifier column. Default: NULL.
 #' @param threshold_p A numeric value for the p-value threshold to draw a horizontal line (e.g., 5e-8).
 #' @param threshold_color Color for the threshold line (default: "red").
 #' @param threshold_linetype Linetype for the threshold line (default: 2).
@@ -85,7 +89,9 @@ geom_manhattan <- function(
   color_by = "auto",
   x_axis_label = NULL,
   y_axis_label = NULL,
-  ...
+  ...,
+  label = NULL,
+  label_snps = NULL
 ) {
   mode <- match.arg(mode)
 
@@ -118,6 +124,24 @@ geom_manhattan <- function(
   p <- cols$p
   snp <- cols$snp
 
+  if (xor(is.null(label), is.null(label_snps))) {
+    stop("Both 'label' and 'label_snps' must be provided to add SNP labels.")
+  }
+  if (!is.null(label)) {
+    if (length(label) != 1 || !is.character(label) || !label %in% colnames(data)) {
+      stop("'label' must be the name of a column in data.")
+    }
+    if (is.null(snp) || !snp %in% colnames(data)) {
+      stop("'label_snps' requires a SNP identifier column; set 'snp' to its column name.")
+    }
+    if (!requireNamespace("ggrepel", quietly = TRUE)) {
+      stop(
+        "Package 'ggrepel' is required for SNP labels. ",
+        "Install it with: install.packages('ggrepel')"
+      )
+    }
+  }
+
   # Prepare data with standardized column names
   # First, add r2 values to original data BEFORE arranging to preserve correspondence
   if (!is.null(r2)) {
@@ -136,14 +160,21 @@ geom_manhattan <- function(
   if (is_custom_color_col) {
     optional_cols <- c(optional_cols, color_by)
   }
+  if (!is.null(label)) {
+    optional_cols <- c(optional_cols, label)
+  }
 
   plot_data <- data |>
     dplyr::select(
-      CHR = .data[[chr]],
-      BP = .data[[bp]],
-      P = .data[[p]],
+      CHR = dplyr::all_of(chr),
+      BP = dplyr::all_of(bp),
+      P = dplyr::all_of(p),
       dplyr::any_of(optional_cols)
     )
+
+  if (!is.null(label)) {
+    plot_data$.label_text <- plot_data[[label]]
+  }
 
   # Rename SNP column to standardized name if it exists and isn't already named SNP
   if (!is.null(snp) && snp %in% colnames(plot_data) && snp != "SNP") {
@@ -457,6 +488,47 @@ geom_manhattan <- function(
         shape = highlight_shape,
         size = size * 3
       )
+    }
+  }
+
+  # Add labels after coordinate transformation so they use the same positions as points.
+  if (!is.null(label)) {
+    label_data <- plot_data[
+      as.character(plot_data$SNP) %in% as.character(label_snps),
+      ,
+      drop = FALSE
+    ]
+
+    if (nrow(label_data) > 0) {
+      label_mapping <- aes(
+        x = .data$BP,
+        y = .data$logp,
+        label = .data$.label_text
+      )
+      point_color <- point_params$colour
+      if (is.null(point_color)) {
+        point_color <- point_params$color
+      }
+      if (is.null(point_color)) {
+        mapped_color <- current_mapping$colour
+        if (is.null(mapped_color)) {
+          mapped_color <- current_mapping$color
+        }
+        if (!is.null(mapped_color)) {
+          label_mapping$colour <- mapped_color
+        }
+      }
+
+      label_args <- list(
+        data = label_data,
+        mapping = label_mapping,
+        inherit.aes = FALSE,
+        na.rm = na.rm
+      )
+      if (!is.null(point_color)) {
+        label_args$color <- point_color
+      }
+      layer_list$labels <- do.call(ggrepel::geom_text_repel, label_args)
     }
   }
 

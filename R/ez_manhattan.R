@@ -39,6 +39,10 @@
 #'   Default: NULL.
 #' @param highlight_color Color for highlighting significant SNPs.
 #'   Default: "purple".
+#' @param label Column name containing the text to display for labeled SNPs.
+#'   Must be used with `label_snps`. Default: NULL.
+#' @param label_snps Character vector of SNP IDs to label. Requires `label` and
+#'   a SNP identifier column. Default: NULL.
 #' @param threshold_p Numeric p-value threshold for drawing a significance line
 #'   (e.g., 5e-8 for genome-wide significance). If NULL, no line is drawn.
 #'   Default: NULL.
@@ -116,7 +120,9 @@ ez_manhattan <- function(
     # Deprecated parameters (kept for backward compatibility)
     region = NULL,
     gene = NULL,
-    ...) {
+    ...,
+    label = NULL,
+    label_snps = NULL) {
   # Handle deprecated parameters
   if (!is.null(region) || !is.null(gene)) {
     warning(
@@ -148,6 +154,8 @@ ez_manhattan <- function(
       colors = if (identical(colors, c("grey", "skyblue"))) NULL else colors,
       highlight_snps = highlight_snps,
       highlight_color = highlight_color,
+      label = label,
+      label_snps = label_snps,
       threshold_p = threshold_p,
       threshold_color = threshold_color,
       threshold_linetype = threshold_linetype,
@@ -245,6 +253,8 @@ ez_manhattan <- function(
           colors = rep(plot_colors[val], 2),
           highlight_snps = highlight_snps,
           highlight_color = highlight_color,
+          label = label,
+          label_snps = label_snps,
           threshold_p = threshold_p,
           threshold_color = threshold_color,
           threshold_linetype = threshold_linetype,
@@ -275,6 +285,8 @@ ez_manhattan <- function(
         color_by = chr, # Color by chromosome for alternating colors
         highlight_snps = highlight_snps,
         highlight_color = highlight_color,
+        label = label,
+        label_snps = label_snps,
         threshold_p = threshold_p,
         threshold_color = threshold_color,
         threshold_linetype = threshold_linetype,

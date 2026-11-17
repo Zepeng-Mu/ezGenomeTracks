@@ -1,3 +1,11 @@
+# ezGenomeTracks 0.0.18
+
+## Changes
+
+* Added optional `label` and `label_snps` arguments to `ez_manhattan()` and
+  `geom_manhattan()` for labeling selected SNPs with `ggrepel`.
+* Added selected-SNP labeling examples and tests.
+
 # ezGenomeTracks 0.0.17
 
 ## Changes

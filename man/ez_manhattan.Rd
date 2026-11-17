@@ -24,7 +24,9 @@ ez_manhattan(
   border = FALSE,
   region = NULL,
   gene = NULL,
-  ...
+  ...,
+  label = NULL,
+  label_snps = NULL
 )
 }
 \arguments{
@@ -85,6 +87,12 @@ Default: 2 (dashed).}
 \item{gene}{Deprecated. Use \code{ez_locusZoom()} for regional plots.}
 
 \item{...}{Additional arguments passed to \code{geom_manhattan()}.}
+
+\item{label}{Column name containing the text to display for labeled SNPs.
+Must be used with \code{label_snps}. Default: NULL.}
+
+\item{label_snps}{Character vector of SNP IDs to label. Requires \code{label} and
+a SNP identifier column. Default: NULL.}
 }
 \value{
 A ggplot2 object containing the Manhattan plot.
