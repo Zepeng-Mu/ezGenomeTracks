@@ -2,18 +2,36 @@
 
 #' @importFrom utils packageVersion
 .onAttach <- function(libname, pkgname) {
-  # Get package version
-  version <- utils::packageVersion("ezGenomeTracks")
+  version <- utils::packageVersion(pkgname)
 
-  # Create welcome message
-  msg <- c(
-    paste0("ezGenomeTracks v", version),
-    "Easy and flexible genomic track visualization",
-    "Use citation('ezGenomeTracks') to see how to cite this package",
-    "For documentation and examples, visit: https://github.com/zmu/ezGenomeTracks"
+  banner <- c(
+    "##### #####  ###  ##### #   #  ###  #   # ##### ##### ####   ###   ###  #   #  ####",
+    "#..... ..#..# ... #.....##  #.# ..# ## ##.#..... .#...#...# # ..# # ... #. # .# ....",
+    "####... #...#. ##.####..#.# #.#. .#.#.# #.####... #...####..#####.#. ...### . .###...",
+    "#....  # . .#.. #.#.... #..##.#.. #.#...#.#....   #.. #..#. #...#.#..   #..# .  ..#",
+    "#####.#####  ### .#####.#.. #..### .#.. #.#####.  #.. #...#.#...#..###  #...# ####..",
+    " ..... .....  ... ...... ..  .. ... ...  .......   ..  ..  . ..  .. ...  ..  . .... .",
+    "  ..... .....  ...  ..... .   .  ...  .   . .....   .   .   . .   .  ...  .   . ...."
   )
 
-  # Display message when package is attached
+  if (l10n_info()[["UTF-8"]]) {
+    banner <- gsub("#", "\u2593", banner, fixed = TRUE)
+    banner <- gsub(".", "\u2591", banner, fixed = TRUE)
+  }
+  colors <- cli::num_ansi_colors("message")
+  if (colors >= 256) {
+    banner <- cli::make_ansi_style("#2278c2", colors = colors)(banner)
+  }
+
+  msg <- c(
+    banner,
+    "",
+    paste0("ezGenomeTracks v", version),
+    "Easy and flexible genomic track visualization",
+    "GitHub: https://github.com/Zepeng-Mu/ezGenomeTracks",
+    "Citation: citation('ezGenomeTracks')"
+  )
+
   packageStartupMessage(paste(msg, collapse = "\n"))
 }
 

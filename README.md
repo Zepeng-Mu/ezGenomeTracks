@@ -54,6 +54,9 @@ library(ezGenomeTracks)
 region <- "chr1:100000-101000"
 ```
 
+The startup banner uses color when the console supports it. To hide it, use
+`suppressPackageStartupMessages(library(ezGenomeTracks))`.
+
 ### Coverage / Signal Track
 
 A numeric score over intervals.
