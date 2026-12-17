@@ -20,6 +20,7 @@ geom_gene(
   exon_fill = "gray50",
   intron_color = "gray50",
   clip_to_region = NULL,
+  body_type = "gene",
   na.rm = TRUE,
   show.legend = NA,
   inherit.aes = TRUE
@@ -66,6 +67,9 @@ aesthetic. Default: "gray50"}
 genomic region boundaries (start, end) to clip features to. Features
 partially overlapping the region will be trimmed. Default: NULL}
 
+\item{body_type}{Feature type for the connecting lines: \code{"gene"} (default)
+or \code{"transcript"}. Map \code{y} to the corresponding grouping column.}
+
 \item{na.rm}{If \code{FALSE}, the default, missing values are removed with
 a warning. If \code{TRUE}, missing values are silently removed.}
 
@@ -103,7 +107,7 @@ The following aesthetics are required:
 \itemize{
 \item \code{start}: Start position of the feature (genomic coordinate)
 \item \code{end}: End position of the feature (genomic coordinate)
-\item \code{type}: Type of feature ("gene" or "exon")
+\item \code{type}: Feature type (\code{"exon"} or the value of \code{body_type})
 }
 
 Optional aesthetics:
@@ -118,7 +122,7 @@ Optional aesthetics:
 The following aesthetics are used by the geom:
 \itemize{
 \item \code{start}, \code{end}: Start and end genomic coordinates
-\item \code{type}: Feature type ("gene" or "exon")
+\item \code{type}: Feature type (\code{"exon"} or the value of \code{body_type})
 \item \code{strand}: Strand information ("+" or "-")
 \item \code{y}: Optional y-axis grouping
 \item \code{colour}: Color for both exons (fill) and introns (line)
@@ -137,7 +141,7 @@ The function expects a data frame with the following columns:
 \item Required:
 \itemize{
 \item \code{start}, \code{end}: Genomic coordinates of features
-\item \code{type}: Either "gene" (for introns) or "exon"
+\item \code{type}: \code{"exon"} for exon rectangles, or \code{body_type} for connecting lines
 }
 \item Optional:
 \itemize{

@@ -80,10 +80,14 @@ when \code{y = "strand"}, otherwise "gray50")}
 
 \item{gene_name}{Column name for gene symbols/names. Default: "gene_name"}
 
-\item{y}{Column name for the y-axis grouping variable. Default: "strand"}
+\item{y}{Column name for the y-axis grouping variable. Default: "strand".
+Use \code{"transcript_id"} to draw one model per transcript from a GTF file
+or a data frame with transcript IDs. Transcript rows define the connecting
+lines; if a transcript has only exon rows, its line spans the visible exons.
+TxDb input is not supported in this mode.}
 
-\item{label}{Column name to use for text labels. If NULL (default), no labels
-are displayed. Set to a column name (e.g., "gene_name") to show labels.}
+\item{label}{Column name to use for text labels. Default: "gene_name".
+Set to NULL to hide text labels.}
 
 \item{label_size}{Size of text labels. Default: 3}
 
@@ -122,9 +126,9 @@ Default: FALSE}
 \code{\link[=import_gtf]{import_gtf()}} to provide a standardized data-frame schema. This parameter
 is retained for backward compatibility and is ignored.}
 
-\item{...}{Additional arguments passed to \code{geom_gene()}. Note that \code{color}
-and \code{colour} arguments are ignored; use \code{exon_color}, \code{exon_fill}, and
-\code{intron_color} instead.}
+\item{...}{Additional arguments passed to \code{geom_gene()}. The wrapper sets
+\code{body_type} based on \code{y}. Note that \code{color} and \code{colour} arguments are
+ignored; use \code{exon_color}, \code{exon_fill}, and \code{intron_color} instead.}
 }
 \value{
 A ggplot2 object representing the gene track.
@@ -208,6 +212,10 @@ ez_gene(example_genes, "chr1:42100000-42700000", label_style = "auto")
 ez_gene(example_genes, "chr1:11869-14409", label_style = "none")
 
 \dontrun{
+# Plot one model per transcript from a GTF
+ez_gene("genes.gtf", region = "chr1:11869-14409", y = "transcript_id",
+        label = NULL)
+
 # Using gene name for region lookup
 library(TxDb.Hsapiens.UCSC.hg38.knownGene)
 txdb <- TxDb.Hsapiens.UCSC.hg38.knownGene

@@ -9,7 +9,7 @@
 #' The following aesthetics are required:
 #' - `start`: Start position of the feature (genomic coordinate)
 #' - `end`: End position of the feature (genomic coordinate)
-#' - `type`: Type of feature ("gene" or "exon")
+#' - `type`: Feature type (`"exon"` or the value of `body_type`)
 #'
 #' Optional aesthetics:
 #' - `color`: Color for both exons (fill) and introns (color)
@@ -21,7 +21,7 @@
 #' The function expects a data frame with the following columns:
 #' - Required:
 #'   - `start`, `end`: Genomic coordinates of features
-#'   - `type`: Either "gene" (for introns) or "exon"
+#'   - `type`: `"exon"` for exon rectangles, or `body_type` for connecting lines
 #' - Optional:
 #'   - `strand`: "+" or "-" for forward/reverse strand
 #'   - Any additional columns for aesthetics (e.g., gene names, biotypes)
@@ -56,6 +56,8 @@
 #' @param clip_to_region Optional numeric vector of length 2 specifying the
 #'   genomic region boundaries (start, end) to clip features to. Features
 #'   partially overlapping the region will be trimmed. Default: NULL
+#' @param body_type Feature type for the connecting lines: `"gene"` (default)
+#'   or `"transcript"`. Map `y` to the corresponding grouping column.
 #' @param na.rm If `FALSE`, the default, missing values are removed with
 #'   a warning. If `TRUE`, missing values are silently removed.
 #' @param show.legend Logical. Should this layer be included in the legends?
@@ -119,10 +121,13 @@ geom_gene <- function(
   exon_fill = "gray50",
   intron_color = "gray50",
   clip_to_region = NULL,
+  body_type = "gene",
   na.rm = TRUE,
   show.legend = NA,
   inherit.aes = TRUE
 ) {
+  body_type <- match.arg(body_type, c("gene", "transcript"))
+
   # Provide defaults so users don't have to map y; draw at fixed vertical band
   default_aes <- ggplot2::aes(
     start = .data$start,
@@ -155,6 +160,7 @@ geom_gene <- function(
       exon_fill = exon_fill,
       intron_color = intron_color,
       clip_to_region = clip_to_region,
+      body_type = body_type,
       na.rm = na.rm,
       ...
     )
@@ -178,7 +184,7 @@ geom_gene <- function(
 #' @section Aesthetics:
 #' The following aesthetics are used by the geom:
 #' - `start`, `end`: Start and end genomic coordinates
-#' - `type`: Feature type ("gene" or "exon")
+#' - `type`: Feature type (`"exon"` or the value of `body_type`)
 #' - `strand`: Strand information ("+" or "-")
 #' - `y`: Optional y-axis grouping
 #' - `colour`: Color for both exons (fill) and introns (line)
@@ -274,11 +280,12 @@ GeomGene <- ggplot2::ggproto(
     exon_color = "gray50",
     exon_fill = "gray50",
     intron_color = "gray50",
+    body_type = "gene",
     na.rm = FALSE
   ) {
     # Separate data by type
     exon_data <- data[data$type == "exon", ]
-    gene_data <- data[data$type == "gene", ]
+    body_data <- data[data$type == body_type, ]
 
     grobs <- list()
 
@@ -315,19 +322,17 @@ GeomGene <- ggplot2::ggproto(
       )
     }
 
-    # Draw gene body (line) for gene type
-    if (nrow(gene_data) > 0) {
+    if (nrow(body_data) > 0) {
       body_data <- transform(
-        gene_data,
+        body_data,
         x = start,
         xend = end,
         y = y,
         yend = y
       )
       # Introns use color from mapping, fallback to intron_color parameter
-      if ("colour" %in% names(gene_data) && !is.na(gene_data$colour[1])) {
-        body_data$colour <- gene_data$colour
-      } else if (!is.null(intron_color)) {
+      if (!is.null(intron_color) &&
+          (is.null(body_data$colour) || is.na(body_data$colour[1]))) {
         body_data$colour <- intron_color
       }
       if (!"linewidth" %in% names(body_data)) {

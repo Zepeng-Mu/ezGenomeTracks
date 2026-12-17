@@ -41,9 +41,13 @@
 #'   when `y = "strand"`, otherwise "gray50")
 #' @param gene_id Column name for gene identifiers. Default: "gene_id"
 #' @param gene_name Column name for gene symbols/names. Default: "gene_name"
-#' @param y Column name for the y-axis grouping variable. Default: "strand"
-#' @param label Column name to use for text labels. If NULL (default), no labels
-#'   are displayed. Set to a column name (e.g., "gene_name") to show labels.
+#' @param y Column name for the y-axis grouping variable. Default: "strand".
+#'   Use `"transcript_id"` to draw one model per transcript from a GTF file
+#'   or a data frame with transcript IDs. Transcript rows define the connecting
+#'   lines; if a transcript has only exon rows, its line spans the visible exons.
+#'   TxDb input is not supported in this mode.
+#' @param label Column name to use for text labels. Default: "gene_name".
+#'   Set to NULL to hide text labels.
 #' @param label_size Size of text labels. Default: 3
 #' @param label_color Color of text labels. If NULL (default), uses strand-based
 #'   colors when `y = "strand"`, otherwise uses exon_fill color.
@@ -70,9 +74,9 @@
 #' @param auto_import Deprecated. GTF/GFF file paths are always imported via
 #'   [import_gtf()] to provide a standardized data-frame schema. This parameter
 #'   is retained for backward compatibility and is ignored.
-#' @param ... Additional arguments passed to `geom_gene()`. Note that `color`
-#'   and `colour` arguments are ignored; use `exon_color`, `exon_fill`, and
-#'   `intron_color` instead.
+#' @param ... Additional arguments passed to `geom_gene()`. The wrapper sets
+#'   `body_type` based on `y`. Note that `color` and `colour` arguments are
+#'   ignored; use `exon_color`, `exon_fill`, and `intron_color` instead.
 #'
 #' @return A ggplot2 object representing the gene track.
 #'
@@ -147,6 +151,10 @@
 #' ez_gene(example_genes, "chr1:11869-14409", label_style = "none")
 #'
 #' \dontrun{
+#' # Plot one model per transcript from a GTF
+#' ez_gene("genes.gtf", region = "chr1:11869-14409", y = "transcript_id",
+#'         label = NULL)
+#'
 #' # Using gene name for region lookup
 #' library(TxDb.Hsapiens.UCSC.hg38.knownGene)
 #' txdb <- TxDb.Hsapiens.UCSC.hg38.knownGene
@@ -223,6 +231,11 @@ ez_gene <- function(
   dots <- list(...)
   dots <- dots[!names(dots) %in% c("color", "colour")]
 
+  by_transcript <- identical(y, "transcript_id")
+  body_type <- if (by_transcript) "transcript" else "gene"
+  model_id <- if (by_transcript) "transcript_id" else gene_id
+  dots$body_type <- body_type
+
   # Determine if we should use strand-based coloring
 
   # This is the default when y = "strand" and no explicit colors are provided
@@ -267,6 +280,9 @@ ez_gene <- function(
       gene_name = gene_name
     )
   } else if (methods::is(input, "TxDb")) {
+    if (by_transcript) {
+      stop("y = 'transcript_id' is not supported for TxDb input. Use a GTF file or a data frame with transcript IDs.")
+    }
     # TxDb object
     if (!requireNamespace("GenomicFeatures", quietly = TRUE)) {
       stop(
@@ -285,45 +301,61 @@ ez_gene <- function(
     stop("input must be a file path, TxDb object, or data frame")
   }
 
-  # Ensure gene body rows exist for each gene
+  if (by_transcript) {
+    if (!"transcript_id" %in% names(gene_data)) {
+      stop("y = 'transcript_id' requires a transcript_id column in the annotation.")
+    }
 
-  # This is critical for partial gene overlaps where the intron line must be drawn
-  gene_rows <- gene_data[gene_data$type == "gene", ]
+    ids <- gene_data$transcript_id
+    keep <- !is.na(ids) & nzchar(as.character(ids)) &
+      gene_data$type %in% c("transcript", "exon", "gene")
+    gene_data <- gene_data[keep, , drop = FALSE]
+
+    # Keep gene-typed transcript bodies from previously prepared tracks.
+    explicit_ids <- gene_data$transcript_id[gene_data$type == "transcript"]
+    legacy_body <- gene_data$type == "gene" &
+      !gene_data$transcript_id %in% explicit_ids
+    gene_data$type <- as.character(gene_data$type)
+    gene_data$type[legacy_body] <- "transcript"
+    gene_data <- gene_data[gene_data$type != "gene", , drop = FALSE]
+
+    if (nrow(gene_data) == 0L) {
+      stop("No transcript or exon rows with a transcript_id were found in the region.")
+    }
+    gene_data$transcript_id <- droplevels(as.factor(gene_data$transcript_id))
+  }
+
+  body_rows <- gene_data[gene_data$type == body_type, ]
   exon_rows <- gene_data[gene_data$type == "exon", ]
+  if (by_transcript) {
+    exon_rows <- exon_rows[!exon_rows[[model_id]] %in% body_rows[[model_id]], ]
+  }
 
-  if (nrow(gene_rows) == 0 && nrow(exon_rows) > 0) {
-    # No gene body rows - create them from exon data
-    # Group by gene_id (or other identifier) and create gene body spanning all exons
-    gene_bodies <- do.call(
+  if ((by_transcript || nrow(body_rows) == 0L) && nrow(exon_rows) > 0L) {
+    body_rows <- do.call(
       rbind,
       lapply(
-        split(exon_rows, exon_rows[[gene_id]]),
-        function(g) {
-          # Get the min/max coordinates across all exons
-          x_min <- min(g$start, na.rm = TRUE)
-          x_max <- max(g$end, na.rm = TRUE)
-
-          # Create a single gene body row
-          body_row <- g[1, , drop = FALSE]
-          body_row$type <- "gene"
-          body_row$start <- x_min
-          body_row$end <- x_max
+        split(exon_rows, exon_rows[[model_id]], drop = TRUE),
+        function(exons) {
+          body_row <- exons[1, , drop = FALSE]
+          body_row$type <- body_type
+          body_row$start <- min(exons$start, na.rm = TRUE)
+          body_row$end <- max(exons$end, na.rm = TRUE)
           body_row
         }
       )
     )
-    gene_data <- rbind(gene_bodies, gene_data)
+    gene_data <- rbind(body_rows, gene_data)
   }
 
-  # Clip gene body coordinates to region limits
-  # This ensures intron lines span the visible region for partial overlaps
-  gene_idx <- gene_data$type == "gene"
-  if (any(gene_idx)) {
-    gene_data$start[gene_idx] <- pmax(
-      gene_data$start[gene_idx],
+  # Clip model bodies so connecting lines span the visible region.
+  body_idx <- gene_data$type == body_type
+  if (any(body_idx)) {
+    gene_data$start[body_idx] <- pmax(
+      gene_data$start[body_idx],
       region_limits[1]
     )
-    gene_data$end[gene_idx] <- pmin(gene_data$end[gene_idx], region_limits[2])
+    gene_data$end[body_idx] <- pmin(gene_data$end[body_idx], region_limits[2])
   }
 
   # Create the plot with strand-based coloring or uniform colors
@@ -405,12 +437,10 @@ ez_gene <- function(
 
   # Add labels if requested
   if (label_style != "none" && !is.null(label) && label %in% names(gene_data)) {
-    # Get unique gene positions for labels (use gene type, not exons)
-    label_data <- gene_data[gene_data$type == "gene", ]
+    label_data <- gene_data[body_idx, ]
 
-    # Remove duplicates based on gene_id to avoid duplicate labels
-    if (gene_id %in% names(label_data)) {
-      label_data <- label_data[!duplicated(label_data[[gene_id]]), ]
+    if (model_id %in% names(label_data)) {
+      label_data <- label_data[!duplicated(label_data[[model_id]]), ]
     }
 
     # Apply max_labels filtering if specified
