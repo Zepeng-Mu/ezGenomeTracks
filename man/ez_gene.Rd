@@ -68,22 +68,30 @@ length) or "bp" (absolute base pairs). Default: "proportion".}
 \item{intron_width}{Line width for introns. Default: 0.6}
 
 \item{exon_color}{Border color for exons. Default: NULL (uses strand-based colors
-when \code{y = "strand"}, otherwise "gray50")}
+when \code{y = "strand"} or \code{y = "pack"}, otherwise "gray50")}
 
 \item{exon_fill}{Fill color for exons. Default: NULL (uses strand-based colors
-when \code{y = "strand"}, otherwise "gray50")}
+when \code{y = "strand"} or \code{y = "pack"}, otherwise "gray50")}
 
 \item{intron_color}{Color for intron lines. Default: NULL (uses strand-based colors
-when \code{y = "strand"}, otherwise "gray50")}
+when \code{y = "strand"} or \code{y = "pack"}, otherwise "gray50")}
 
 \item{gene_id}{Column name for gene identifiers. Default: "gene_id"}
 
 \item{gene_name}{Column name for gene symbols/names. Default: "gene_name"}
 
 \item{y}{Column name for the y-axis grouping variable. Default: "strand".
+Use \code{"pack"} to put overlapping gene models on separate rows regardless
+of strand, reusing rows for nonoverlapping genes. The \code{gene_id} column
+must identify each gene and its exons. Without a visible gene row,
+the model spans the visible transcripts and exons with that gene ID.
+Use \code{label_style} to handle text label overlap separately.
 Use \code{"transcript_id"} to draw one model per transcript from a GTF file
 or a data frame with transcript IDs. Transcript rows define the connecting
 lines; if a transcript has only exon rows, its line spans the visible exons.
+In a prepared data frame, a gene row can stand in for a missing transcript
+row if the input contains an exon with the same transcript ID on the same
+chromosome, even if the exon is outside the plotted region.
 TxDb input is not supported in this mode.}
 
 \item{label}{Column name to use for text labels. Default: "gene_name".
@@ -92,7 +100,7 @@ Set to NULL to hide text labels.}
 \item{label_size}{Size of text labels. Default: 3}
 
 \item{label_color}{Color of text labels. If NULL (default), uses strand-based
-colors when \code{y = "strand"}, otherwise uses exon_fill color.}
+colors when active, otherwise uses exon_fill color.}
 
 \item{label_style}{Strategy for handling overlapping labels. Options:
 \itemize{
@@ -139,9 +147,9 @@ supporting various input formats including GTF/GFF files, TxDb objects, and
 data frames. It automatically handles gene structure visualization with
 exons, introns, and strand information.
 
-By default, when \code{y = "strand"}, genes are colored by strand: plus strand
-uses \code{"darkgreen"} and minus strand uses \code{"orange2"}. To use uniform colors
-instead, explicitly set \code{exon_color}, \code{exon_fill}, and \code{intron_color}.
+By default, with \code{y = "strand"} or \code{y = "pack"}, genes are colored by strand:
+plus strand uses \code{"green4"} and minus strand uses \code{"orange2"}. To use uniform
+colors instead, explicitly set \code{exon_color}, \code{exon_fill}, and \code{intron_color}.
 }
 \details{
 The function automatically processes different input types:
@@ -180,6 +188,15 @@ prioritized by \code{label_priority} (gene length by default).
 # From a data frame
 data(example_genes)
 ez_gene(example_genes, "chr1:11869-14409")
+
+# Pack overlapping gene models on separate rows
+overlapping_genes <- data.frame(
+  seqnames = "chr1", strand = "+",
+  start = c(100, 160, 100, 240), end = c(200, 280, 130, 280),
+  type = rep(c("gene", "exon"), each = 2),
+  gene_id = rep(c("Gene1", "Gene2"), 2)
+)
+ez_gene(overlapping_genes, "chr1:100-300", y = "pack", label = "gene_id")
 
 # Limit labels to top 5 longest genes
 ez_gene(example_genes, "chr1:42100000-42700000", max_labels = 5)

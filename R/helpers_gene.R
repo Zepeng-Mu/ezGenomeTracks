@@ -1,4 +1,48 @@
 # ezGenomeTracks - Helper functions (split from helpers.R)
+
+pack_gene_models <- function(gene_data, gene_id, lane_col) {
+  validate_required_columns(gene_data, gene_id, "Packed gene data")
+  ids <- as.character(gene_data[[gene_id]])
+  is_transcript <- gene_data$type == "transcript"
+  has_id <- !is.na(ids) & nzchar(ids)
+  if (any(!has_id & !is_transcript)) {
+    stop("y = 'pack' requires a non-missing gene ID in '", gene_id, "' for each gene and exon.")
+  }
+
+  # Only transcripts with an ID and no visible gene body contribute to packing.
+  explicit_ids <- ids[gene_data$type == "gene"]
+  keep <- !is_transcript | (has_id & !ids %in% explicit_ids)
+  if (!any(keep)) {
+    stop("No gene, exon, or transcript rows with a gene ID overlap the region.")
+  }
+  gene_data <- gene_data[keep, , drop = FALSE]
+  ids <- ids[keep]
+  is_transcript <- is_transcript[keep]
+
+  rows_by_gene <- split(seq_along(ids), ids)
+  starts <- vapply(rows_by_gene, function(rows) min(gene_data$start[rows]), numeric(1))
+  ends <- vapply(rows_by_gene, function(rows) max(gene_data$end[rows]), numeric(1))
+  lanes <- IRanges::disjointBins(IRanges::IRanges(start = starts, end = ends))
+  gene_data[[lane_col]] <- factor(lanes[match(ids, names(rows_by_gene))])
+
+  drawn_rows <- gene_data[!is_transcript, , drop = FALSE]
+  missing_body <- !names(rows_by_gene) %in% explicit_ids
+  if (!any(missing_body)) {
+    return(drawn_rows)
+  }
+
+  # Retain exon metadata for synthesized bodies when exons are available.
+  first_rows <- vapply(rows_by_gene[missing_body], function(rows) {
+    exons <- rows[!is_transcript[rows]]
+    if (length(exons) > 0L) exons[1L] else rows[1L]
+  }, integer(1))
+  body_rows <- gene_data[first_rows, , drop = FALSE]
+  body_rows$type <- "gene"
+  body_rows$start <- unname(starts[missing_body])
+  body_rows$end <- unname(ends[missing_body])
+  rbind(body_rows, drawn_rows)
+}
+
 #' Filter gene labels based on priority and maximum count
 #'
 #' This helper function filters gene labels to reduce overlap in crowded plots.

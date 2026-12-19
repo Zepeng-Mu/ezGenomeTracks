@@ -5,3 +5,4 @@
 .DS_Store
 .github/agents/pkgdown.agent.md
 .DS_Store
+/tests/gencode.v50.basic.annotation.gtf.gz

@@ -7,9 +7,9 @@
 #' data frames. It automatically handles gene structure visualization with
 #' exons, introns, and strand information.
 #'
-#' By default, when `y = "strand"`, genes are colored by strand: plus strand
-#' uses `"darkgreen"` and minus strand uses `"orange2"`. To use uniform colors
-#' instead, explicitly set `exon_color`, `exon_fill`, and `intron_color`.
+#' By default, with `y = "strand"` or `y = "pack"`, genes are colored by strand:
+#' plus strand uses `"green4"` and minus strand uses `"orange2"`. To use uniform
+#' colors instead, explicitly set `exon_color`, `exon_fill`, and `intron_color`.
 #'
 #' @param input Input data source, which can be:
 #'   - A file path to a GTF/GFF file
@@ -34,23 +34,31 @@
 #' @param exon_height Relative height of exons (0 to 1). Default: 0.2
 #' @param intron_width Line width for introns. Default: 0.6
 #' @param exon_color Border color for exons. Default: NULL (uses strand-based colors
-#'   when `y = "strand"`, otherwise "gray50")
+#'   when `y = "strand"` or `y = "pack"`, otherwise "gray50")
 #' @param exon_fill Fill color for exons. Default: NULL (uses strand-based colors
-#'   when `y = "strand"`, otherwise "gray50")
+#'   when `y = "strand"` or `y = "pack"`, otherwise "gray50")
 #' @param intron_color Color for intron lines. Default: NULL (uses strand-based colors
-#'   when `y = "strand"`, otherwise "gray50")
+#'   when `y = "strand"` or `y = "pack"`, otherwise "gray50")
 #' @param gene_id Column name for gene identifiers. Default: "gene_id"
 #' @param gene_name Column name for gene symbols/names. Default: "gene_name"
 #' @param y Column name for the y-axis grouping variable. Default: "strand".
+#'   Use `"pack"` to put overlapping gene models on separate rows regardless
+#'   of strand, reusing rows for nonoverlapping genes. The `gene_id` column
+#'   must identify each gene and its exons. Without a visible gene row,
+#'   the model spans the visible transcripts and exons with that gene ID.
+#'   Use `label_style` to handle text label overlap separately.
 #'   Use `"transcript_id"` to draw one model per transcript from a GTF file
 #'   or a data frame with transcript IDs. Transcript rows define the connecting
 #'   lines; if a transcript has only exon rows, its line spans the visible exons.
+#'   In a prepared data frame, a gene row can stand in for a missing transcript
+#'   row if the input contains an exon with the same transcript ID on the same
+#'   chromosome, even if the exon is outside the plotted region.
 #'   TxDb input is not supported in this mode.
 #' @param label Column name to use for text labels. Default: "gene_name".
 #'   Set to NULL to hide text labels.
 #' @param label_size Size of text labels. Default: 3
 #' @param label_color Color of text labels. If NULL (default), uses strand-based
-#'   colors when `y = "strand"`, otherwise uses exon_fill color.
+#'   colors when active, otherwise uses exon_fill color.
 #' @param label_style Strategy for handling overlapping labels. Options:
 #'   - "auto" (default): Uses ggrepel if available, otherwise check_overlap
 #'   - "simple": Standard geom_text with no overlap handling
@@ -120,6 +128,15 @@
 #' data(example_genes)
 #' ez_gene(example_genes, "chr1:11869-14409")
 #'
+#' # Pack overlapping gene models on separate rows
+#' overlapping_genes <- data.frame(
+#'   seqnames = "chr1", strand = "+",
+#'   start = c(100, 160, 100, 240), end = c(200, 280, 130, 280),
+#'   type = rep(c("gene", "exon"), each = 2),
+#'   gene_id = rep(c("Gene1", "Gene2"), 2)
+#' )
+#' ez_gene(overlapping_genes, "chr1:100-300", y = "pack", label = "gene_id")
+#'
 #' # Limit labels to top 5 longest genes
 #' ez_gene(example_genes, "chr1:42100000-42700000", max_labels = 5)
 #'
@@ -188,6 +205,8 @@ ez_gene <- function(
   auto_import = TRUE,
   ...
 ) {
+  is_prepared_input <- is.data.frame(input)
+
   # Consolidated GTF/GFF path: always standardize through import_gtf()
   if (is.character(input) && length(input) == 1) {
     if (grepl("\\.(gtf|gff)(\\.(gz|bz2|xz))?$", input, ignore.case = TRUE)) {
@@ -231,16 +250,13 @@ ez_gene <- function(
   dots <- list(...)
   dots <- dots[!names(dots) %in% c("color", "colour")]
 
+  pack_genes <- identical(y, "pack")
   by_transcript <- identical(y, "transcript_id")
   body_type <- if (by_transcript) "transcript" else "gene"
   model_id <- if (by_transcript) "transcript_id" else gene_id
   dots$body_type <- body_type
 
-  # Determine if we should use strand-based coloring
-
-  # This is the default when y = "strand" and no explicit colors are provided
-
-  use_strand_colors <- y == "strand" &&
+  use_strand_colors <- (y == "strand" || pack_genes) &&
     is.null(exon_color) &&
     is.null(exon_fill) &&
     is.null(intron_color)
@@ -271,6 +287,7 @@ ez_gene <- function(
   )
 
   # Process input based on input type
+  exon_ids <- NULL
   if (is.character(input) && length(input) == 1) {
     # Non-GTF file path: use generic importer and convert downstream
     gene_gr <- rtracklayer::import(input, which = region_gr)
@@ -292,8 +309,12 @@ ez_gene <- function(
     gene_data <- extract_txdb_data(input, region_gr)
   } else if (is.data.frame(input)) {
     # Data frame - filter to region
+    same_chr <- input$seqnames == as.character(GenomicRanges::seqnames(region_gr))
+    if (by_transcript && is_prepared_input) {
+      exon_ids <- input[["transcript_id"]][which(same_chr & input$type == "exon")]
+    }
     gene_data <- input[
-      input$seqnames == as.character(GenomicRanges::seqnames(region_gr)) &
+      same_chr &
         input$end >= region_limits[1] &
         input$start <= region_limits[2],
     ]
@@ -301,7 +322,21 @@ ez_gene <- function(
     stop("input must be a file path, TxDb object, or data frame")
   }
 
-  if (by_transcript) {
+  if (pack_genes) {
+    # TxDb extraction can return exons outside the region for overlapping genes.
+    visible <- gene_data$type %in% c("gene", "exon", "transcript") &
+      gene_data$end >= region_limits[1] &
+      gene_data$start <= region_limits[2]
+    gene_data <- gene_data[which(visible), , drop = FALSE]
+    if (nrow(gene_data) == 0L) {
+      stop("No gene, exon, or transcript rows overlap the region.")
+    }
+
+    gene_data$start <- pmax(gene_data$start, region_limits[1])
+    gene_data$end <- pmin(gene_data$end, region_limits[2])
+    y <- make.unique(c(names(gene_data), ".gene_lane"))[ncol(gene_data) + 1L]
+    gene_data <- pack_gene_models(gene_data, model_id, y)
+  } else if (by_transcript) {
     if (!"transcript_id" %in% names(gene_data)) {
       stop("y = 'transcript_id' requires a transcript_id column in the annotation.")
     }
@@ -313,7 +348,11 @@ ez_gene <- function(
 
     # Keep gene-typed transcript bodies from previously prepared tracks.
     explicit_ids <- gene_data$transcript_id[gene_data$type == "transcript"]
+    if (is.null(exon_ids)) {
+      exon_ids <- gene_data$transcript_id[gene_data$type == "exon"]
+    }
     legacy_body <- gene_data$type == "gene" &
+      gene_data$transcript_id %in% exon_ids &
       !gene_data$transcript_id %in% explicit_ids
     gene_data$type <- as.character(gene_data$type)
     gene_data$type[legacy_body] <- "transcript"
@@ -325,32 +364,34 @@ ez_gene <- function(
     gene_data$transcript_id <- droplevels(as.factor(gene_data$transcript_id))
   }
 
-  body_rows <- gene_data[gene_data$type == body_type, ]
-  exon_rows <- gene_data[gene_data$type == "exon", ]
-  if (by_transcript) {
-    exon_rows <- exon_rows[!exon_rows[[model_id]] %in% body_rows[[model_id]], ]
-  }
+  if (!pack_genes) {
+    body_rows <- gene_data[gene_data$type == body_type, ]
+    exon_rows <- gene_data[gene_data$type == "exon", ]
+    if (by_transcript) {
+      exon_rows <- exon_rows[!exon_rows[[model_id]] %in% body_rows[[model_id]], ]
+    }
 
-  if ((by_transcript || nrow(body_rows) == 0L) && nrow(exon_rows) > 0L) {
-    body_rows <- do.call(
-      rbind,
-      lapply(
-        split(exon_rows, exon_rows[[model_id]], drop = TRUE),
-        function(exons) {
-          body_row <- exons[1, , drop = FALSE]
-          body_row$type <- body_type
-          body_row$start <- min(exons$start, na.rm = TRUE)
-          body_row$end <- max(exons$end, na.rm = TRUE)
-          body_row
-        }
+    if ((by_transcript || nrow(body_rows) == 0L) && nrow(exon_rows) > 0L) {
+      body_rows <- do.call(
+        rbind,
+        lapply(
+          split(exon_rows, exon_rows[[model_id]], drop = TRUE),
+          function(exons) {
+            body_row <- exons[1, , drop = FALSE]
+            body_row$type <- body_type
+            body_row$start <- min(exons$start, na.rm = TRUE)
+            body_row$end <- max(exons$end, na.rm = TRUE)
+            body_row
+          }
+        )
       )
-    )
-    gene_data <- rbind(body_rows, gene_data)
+      gene_data <- rbind(body_rows, gene_data)
+    }
   }
 
   # Clip model bodies so connecting lines span the visible region.
   body_idx <- gene_data$type == body_type
-  if (any(body_idx)) {
+  if (!pack_genes && any(body_idx)) {
     gene_data$start[body_idx] <- pmax(
       gene_data$start[body_idx],
       region_limits[1]
@@ -371,15 +412,9 @@ ez_gene <- function(
 
     # Add resolved color values directly to the data based on strand
     # This bypasses ggplot2's scale system for more reliable color application
-    gene_data$strand_color <- ifelse(
-      gene_data$strand == "+",
-      strand_colors["+"],
-      ifelse(
-        gene_data$strand == "-",
-        strand_colors["-"],
-        strand_colors["Unknown"]
-      )
-    )
+    strands <- as.character(gene_data$strand)
+    strands[!strands %in% names(strand_colors)] <- "Unknown"
+    gene_data$strand_color <- unname(strand_colors[strands])
 
     # Build geom_gene call with aes mapping to the resolved color values
 
@@ -553,18 +588,6 @@ ez_gene <- function(
             )
         }
       } else if (use_strand_colors) {
-        # Use strand-based colors for labels
-        label_data$strand_color <- ifelse(
-          label_data$strand == "+",
-          strand_colors["+"],
-          ifelse(
-            label_data$strand == "-",
-            strand_colors["-"],
-            strand_colors["Unknown"]
-          )
-        )
-
-        # Add color to aesthetic mapping
         color_aes <- ggplot2::aes(
           x = .data$label_x,
           y = .data$label_y,
@@ -631,8 +654,16 @@ ez_gene <- function(
     }
   }
 
-  # Apply theme and scale
-  if (use_strand_colors) {
+  p <- p +
+    ggplot2::scale_y_discrete(
+      expand = c(0.1, 0.1),
+      breaks = if (pack_genes) NULL else ggplot2::waiver()
+    ) +
+    scale_x_genome_region(region) +
+    ez_gene_theme() +
+    ggplot2::labs(x = if (label_chr) paste0("Chr", chr) else NULL)
+
+  if (use_strand_colors && !pack_genes) {
     # Determine which strands are present and build color vector accordingly
     # Discrete y-axis orders factor levels alphabetically: "-" < "+" < "Unknown"
     present_strands <- unique(as.character(gene_data$strand))
@@ -640,30 +671,13 @@ ez_gene <- function(
     present_ordered <- all_strand_order[all_strand_order %in% present_strands]
     axis_colors <- strand_colors[present_ordered]
 
-    p <- p +
-      ggplot2::scale_y_discrete(
-        expand = c(0.1, 0.1),
-        drop = TRUE # Drop unused levels so colors match
-      ) +
-      scale_x_genome_region(region) +
-      ez_gene_theme() +
-      ggplot2::theme(
-        axis.text.y = ggplot2::element_text(
-          size = 14,
-          face = "bold",
-          colour = axis_colors
-        )
-      ) +
-      ggplot2::labs(x = if (label_chr) paste0("Chr", chr) else NULL)
-  } else {
-    p <- p +
-      ggplot2::scale_y_discrete(
-        expand = c(0.1, 0.1),
-        drop = TRUE
-      ) +
-      scale_x_genome_region(region) +
-      ez_gene_theme() +
-      ggplot2::labs(x = if (label_chr) paste0("Chr", chr) else NULL)
+    p <- p + ggplot2::theme(
+      axis.text.y = ggplot2::element_text(
+        size = 14,
+        face = "bold",
+        colour = axis_colors
+      )
+    )
   }
 
   if (border) p <- apply_border_theme(p)

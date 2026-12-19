@@ -1,3 +1,14 @@
+# ezGenomeTracks 0.0.19
+
+## Changes
+
+* Added `ez_gene(y = "pack")` to place overlapping genes on separate rows,
+  including genes on the same strand. Nonoverlapping genes reuse rows,
+  strand colors are preserved, and `y = "strand"` remains the default.
+* Added transcript-level gene tracks with `ez_gene(y = "transcript_id")`
+  for GTF files and annotation data frames. Connecting lines use transcript
+  bounds or span the visible exons when transcript rows are missing.
+
 # ezGenomeTracks 0.0.18
 
 ## Changes

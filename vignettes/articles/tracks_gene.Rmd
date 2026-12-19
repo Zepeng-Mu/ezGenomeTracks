@@ -34,6 +34,15 @@ geneRegion <- "chr10:6,012,410-6,063,160"
 ez_gene(input = txdb, region = geneRegion)
 ```
 
+For crowded regions, use `y = "pack"` to put overlapping gene models on
+different rows, even when they are on the same strand. Nonoverlapping genes
+can share a row, and colors still indicate strand. Use `label_style` or
+`max_labels` if the labels are crowded.
+
+```{r, fig.height=2}
+ez_gene(input = txdb, region = "chr1:11869-50000", y = "pack")
+```
+
 Alternatively, you can just use the gene name to plot the region around the gene body.
 
 ```{r}

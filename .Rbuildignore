@@ -6,3 +6,4 @@
 ^vignettes/articles$
 ^\.github$
 ^\.github/copilot-instructions\.md$
+^tests/gencode\.v50\.basic\.annotation\.gtf\.gz$
