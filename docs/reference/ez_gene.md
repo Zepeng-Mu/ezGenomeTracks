@@ -5,10 +5,10 @@ annotations, supporting various input formats including GTF/GFF files,
 TxDb objects, and data frames. It automatically handles gene structure
 visualization with exons, introns, and strand information.
 
-By default, when `y = "strand"`, genes are colored by strand: plus
-strand uses `"darkgreen"` and minus strand uses `"orange2"`. To use
-uniform colors instead, explicitly set `exon_color`, `exon_fill`, and
-`intron_color`.
+By default, with `y = "strand"` or `y = "pack"`, genes are colored by
+strand: plus strand uses `"green4"` and minus strand uses `"orange2"`.
+To use uniform colors instead, explicitly set `exon_color`, `exon_fill`,
+and `intron_color`.
 
 ## Usage
 
@@ -101,17 +101,17 @@ ez_gene(
 - exon_color:
 
   Border color for exons. Default: NULL (uses strand-based colors when
-  `y = "strand"`, otherwise "gray50")
+  `y = "strand"` or `y = "pack"`, otherwise "gray50")
 
 - exon_fill:
 
   Fill color for exons. Default: NULL (uses strand-based colors when
-  `y = "strand"`, otherwise "gray50")
+  `y = "strand"` or `y = "pack"`, otherwise "gray50")
 
 - intron_color:
 
   Color for intron lines. Default: NULL (uses strand-based colors when
-  `y = "strand"`, otherwise "gray50")
+  `y = "strand"` or `y = "pack"`, otherwise "gray50")
 
 - gene_id:
 
@@ -123,12 +123,24 @@ ez_gene(
 
 - y:
 
-  Column name for the y-axis grouping variable. Default: "strand"
+  Column name for the y-axis grouping variable. Default: "strand". Use
+  `"pack"` to put overlapping gene models on separate rows regardless of
+  strand, reusing rows for nonoverlapping genes. The `gene_id` column
+  must identify each gene and its exons. Without a visible gene row, the
+  model spans the visible transcripts and exons with that gene ID. Use
+  `label_style` to handle text label overlap separately. Use
+  `"transcript_id"` to draw one model per transcript from a GTF file or
+  a data frame with transcript IDs. Transcript rows define the
+  connecting lines; if a transcript has only exon rows, its line spans
+  the visible exons. In a prepared data frame, a gene row can stand in
+  for a missing transcript row if the input contains an exon with the
+  same transcript ID on the same chromosome, even if the exon is outside
+  the plotted region. TxDb input is not supported in this mode.
 
 - label:
 
-  Column name to use for text labels. If NULL (default), no labels are
-  displayed. Set to a column name (e.g., "gene_name") to show labels.
+  Column name to use for text labels. Default: "gene_name". Set to NULL
+  to hide text labels.
 
 - label_size:
 
@@ -137,7 +149,7 @@ ez_gene(
 - label_color:
 
   Color of text labels. If NULL (default), uses strand-based colors when
-  `y = "strand"`, otherwise uses exon_fill color.
+  active, otherwise uses exon_fill color.
 
 - label_style:
 
@@ -194,8 +206,9 @@ ez_gene(
 
   Additional arguments passed to
   [`geom_gene()`](https://zepeng-mu.github.io/ezGenomeTracks/reference/geom_gene.md).
-  Note that `color` and `colour` arguments are ignored; use
-  `exon_color`, `exon_fill`, and `intron_color` instead.
+  The wrapper sets `body_type` based on `y`. Note that `color` and
+  `colour` arguments are ignored; use `exon_color`, `exon_fill`, and
+  `intron_color` instead.
 
 ## Value
 
@@ -257,6 +270,21 @@ ez_gene(example_genes, "chr1:11869-14409")
 #> Warning: Ignoring unknown aesthetics: fill
 
 
+# Pack overlapping gene models on separate rows
+overlapping_genes <- data.frame(
+  seqnames = "chr1", strand = "+",
+  start = c(100, 160, 100, 240), end = c(200, 280, 130, 280),
+  type = rep(c("gene", "exon"), each = 2),
+  gene_id = rep(c("Gene1", "Gene2"), 2)
+)
+ez_gene(overlapping_genes, "chr1:100-300", y = "pack", label = "gene_id")
+#> Warning: Ignoring unknown parameters: `arrow_length`, `arrow_type`, `exon_colour`,
+#> `intron_colour`, and `clip_to_region`
+#> Warning: Ignoring unknown aesthetics: fill
+#> Scale for colour is already present.
+#> Adding another scale for colour, which will replace the existing scale.
+
+
 # Limit labels to top 5 longest genes
 ez_gene(example_genes, "chr1:42100000-42700000", max_labels = 5)
 #> Warning: Ignoring unknown parameters: `arrow_length`, `arrow_type`, `exon_colour`,
@@ -300,6 +328,10 @@ ez_gene(example_genes, "chr1:11869-14409", label_style = "none")
 
 
 if (FALSE) { # \dontrun{
+# Plot one model per transcript from a GTF
+ez_gene("genes.gtf", region = "chr1:11869-14409", y = "transcript_id",
+        label = NULL)
+
 # Using gene name for region lookup
 library(TxDb.Hsapiens.UCSC.hg38.knownGene)
 txdb <- TxDb.Hsapiens.UCSC.hg38.knownGene

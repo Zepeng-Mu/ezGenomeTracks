@@ -5,14 +5,26 @@
 library(ezGenomeTracks)
 #> Warning: replacing previous import 'AnnotationDbi::select' by 'dplyr::select'
 #> when loading 'ezGenomeTracks'
-#> ezGenomeTracks v0.0.17
+#> ▓▓▓▓▓ ▓▓▓▓▓  ▓▓▓  ▓▓▓▓▓ ▓   ▓  ▓▓▓  ▓   ▓ ▓▓▓▓▓ ▓▓▓▓▓ ▓▓▓▓   ▓▓▓   ▓▓▓  ▓   ▓  ▓▓▓▓
+#> ▓░░░░░ ░░▓░░▓ ░░░ ▓░░░░░▓▓  ▓░▓ ░░▓ ▓▓ ▓▓░▓░░░░░ ░▓░░░▓░░░▓ ▓ ░░▓ ▓ ░░░ ▓░ ▓ ░▓ ░░░░
+#> ▓▓▓▓░░░ ▓░░░▓░ ▓▓░▓▓▓▓░░▓░▓ ▓░▓░ ░▓░▓░▓ ▓░▓▓▓▓░░░ ▓░░░▓▓▓▓░░▓▓▓▓▓░▓░ ░░░▓▓▓ ░ ░▓▓▓░░░
+#> ▓░░░░  ▓ ░ ░▓░░ ▓░▓░░░░ ▓░░▓▓░▓░░ ▓░▓░░░▓░▓░░░░   ▓░░ ▓░░▓░ ▓░░░▓░▓░░   ▓░░▓ ░  ░░▓
+#> ▓▓▓▓▓░▓▓▓▓▓  ▓▓▓ ░▓▓▓▓▓░▓░░ ▓░░▓▓▓ ░▓░░ ▓░▓▓▓▓▓░  ▓░░ ▓░░░▓░▓░░░▓░░▓▓▓  ▓░░░▓ ▓▓▓▓░░
+#>  ░░░░░ ░░░░░  ░░░ ░░░░░░ ░░  ░░ ░░░ ░░░  ░░░░░░░   ░░  ░░  ░ ░░  ░░ ░░░  ░░  ░ ░░░░ ░
+#>   ░░░░░ ░░░░░  ░░░  ░░░░░ ░   ░  ░░░  ░   ░ ░░░░░   ░   ░   ░ ░   ░  ░░░  ░   ░ ░░░░
+#> 
+#> ezGenomeTracks v0.0.19
 #> Easy and flexible genomic track visualization
-#> Use citation('ezGenomeTracks') to see how to cite this package
-#> For documentation and examples, visit: https://github.com/zmu/ezGenomeTracks
+#> GitHub: https://github.com/Zepeng-Mu/ezGenomeTracks
+#> Citation: citation('ezGenomeTracks')
 ```
 
 `ezGenomeTracks` provides functions to interact with `TxDb` objects, map
 gene ID to symbols and plot genes.
+
+Working from a GTF instead? See [Import a GTF once, plot many
+times](https://zepeng-mu.github.io/ezGenomeTracks/articles/import_gtf.md)
+to reuse one annotation across gene plots.
 
 ## Set up data
 
@@ -29,12 +41,12 @@ library(org.Hs.eg.db)
 #>     IQR, mad, sd, var, xtabs
 #> The following objects are masked from 'package:base':
 #> 
-#>     anyDuplicated, aperm, append, as.data.frame, basename, cbind,
-#>     colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,
-#>     get, grep, grepl, intersect, is.unsorted, lapply, Map, mapply,
-#>     match, mget, order, paste, pmax, pmax.int, pmin, pmin.int,
-#>     Position, rank, rbind, Reduce, rownames, sapply, setdiff, sort,
-#>     table, tapply, union, unique, unsplit, which.max, which.min
+#>     Filter, Find, Map, Position, Reduce, anyDuplicated, aperm, append,
+#>     as.data.frame, basename, cbind, colnames, dirname, do.call,
+#>     duplicated, eval, evalq, get, grep, grepl, intersect, is.unsorted,
+#>     lapply, mapply, match, mget, order, paste, pmax, pmax.int, pmin,
+#>     pmin.int, rank, rbind, rownames, sapply, setdiff, sort, table,
+#>     tapply, union, unique, unsplit, which.max, which.min
 #> Loading required package: Biobase
 #> Welcome to Bioconductor
 #> 
@@ -50,7 +62,7 @@ library(org.Hs.eg.db)
 #>     findMatches
 #> The following objects are masked from 'package:base':
 #> 
-#>     expand.grid, I, unname
+#>     I, expand.grid, unname
 #> 
 library(TxDb.Hsapiens.UCSC.hg38.knownGene)
 #> Loading required package: GenomicFeatures
@@ -98,6 +110,43 @@ ez_gene(input = txdb, region = geneRegion)
 
 ![](tracks_gene_files/figure-html/unnamed-chunk-3-1.png)
 
+For crowded regions, use `y = "pack"` to put overlapping gene models on
+different rows, even when they are on the same strand. Nonoverlapping
+genes can share a row, and colors still indicate strand. Use
+`label_style` or `max_labels` if the labels are crowded.
+
+``` r
+
+ez_gene(input = txdb, region = "chr1:11869-50000", y = "pack")
+#> Auto-detected OrgDb: org.Hs.eg.db
+#>   2135 genes were dropped because they have exons located on both strands
+#>   of the same reference sequence or on more than one reference sequence,
+#>   so cannot be represented by a single genomic range.
+#>   Use 'single.strand.genes.only=FALSE' to get all the genes in a
+#>   GRangesList object, or use suppressMessages() to suppress this message.
+#> 'select()' returned 1:1 mapping between keys and columns
+#> Warning in data.frame(gene_id = gid, gene_name = gene_symbols[gid], strand =
+#> as.character(strand(exons_gr)), : row names were found from a short variable
+#> and have been discarded
+#> Warning in data.frame(gene_id = gid, gene_name = gene_symbols[gid], strand =
+#> as.character(strand(exons_gr)), : row names were found from a short variable
+#> and have been discarded
+#> Warning in data.frame(gene_id = gid, gene_name = gene_symbols[gid], strand =
+#> as.character(strand(exons_gr)), : row names were found from a short variable
+#> and have been discarded
+#> Warning in data.frame(gene_id = gid, gene_name = gene_symbols[gid], strand =
+#> as.character(strand(exons_gr)), : row names were found from a short variable
+#> and have been discarded
+#> Warning in (function (mapping = NULL, data = NULL, stat = "identity", position = "identity", : Ignoring unknown parameters: `arrow_length`, `arrow_type`, `exon_colour`,
+#> `intron_colour`, and `clip_to_region`
+#> Warning in (function (mapping = NULL, data = NULL, stat = "identity", position
+#> = "identity", : Ignoring unknown aesthetics: fill
+#> Scale for colour is already present.
+#> Adding another scale for colour, which will replace the existing scale.
+```
+
+![](tracks_gene_files/figure-html/unnamed-chunk-4-1.png)
+
 Alternatively, you can just use the gene name to plot the region around
 the gene body.
 
@@ -134,7 +183,7 @@ ez_gene(input = txdb, gene = "IL2RA")
 #> ℹ Results may be unexpected or may change in future versions of ggplot2.
 ```
 
-![](tracks_gene_files/figure-html/unnamed-chunk-4-1.png)
+![](tracks_gene_files/figure-html/unnamed-chunk-5-1.png)
 
 ## Advanced usage
 
@@ -171,4 +220,4 @@ ez_gene(input = geneDf, region = geneRegion)
 #> = "identity", : Ignoring unknown aesthetics: fill
 ```
 
-![](tracks_gene_files/figure-html/unnamed-chunk-5-1.png)
+![](tracks_gene_files/figure-html/unnamed-chunk-6-1.png)

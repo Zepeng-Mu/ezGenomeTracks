@@ -1,14 +1,15 @@
-pandoc: '3.10'
+pandoc: '3.9'
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   articles/get_started: get_started.html
+  articles/import_gtf: import_gtf.html
   articles/tracks_coverage: tracks_coverage.html
   articles/tracks_gene: tracks_gene.html
   articles/tracks_manhattan: tracks_manhattan.html
   articles/tracks_sashimi: tracks_sashimi.html
   articles/tracks_sequence: tracks_sequence.html
-last_built: 2026-11-16T01:23Z
+last_built: 2026-12-19T18:24Z
 urls:
   reference: https://zepeng-mu.github.io/ezGenomeTracks/reference
   article: https://zepeng-mu.github.io/ezGenomeTracks/articles

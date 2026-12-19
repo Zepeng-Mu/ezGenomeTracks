@@ -22,6 +22,7 @@ geom_gene(
   exon_fill = "gray50",
   intron_color = "gray50",
   clip_to_region = NULL,
+  body_type = "gene",
   na.rm = TRUE,
   show.legend = NA,
   inherit.aes = TRUE
@@ -101,6 +102,11 @@ geom_gene(
   boundaries (start, end) to clip features to. Features partially
   overlapping the region will be trimmed. Default: NULL
 
+- body_type:
+
+  Feature type for the connecting lines: `"gene"` (default) or
+  `"transcript"`. Map `y` to the corresponding grouping column.
+
 - na.rm:
 
   If `FALSE`, the default, missing values are removed with a warning. If
@@ -149,7 +155,7 @@ The following aesthetics are required:
 
 - `end`: End position of the feature (genomic coordinate)
 
-- `type`: Type of feature ("gene" or "exon")
+- `type`: Feature type (`"exon"` or the value of `body_type`)
 
 Optional aesthetics:
 
@@ -166,7 +172,7 @@ The following aesthetics are used by the geom:
 
 - `start`, `end`: Start and end genomic coordinates
 
-- `type`: Feature type ("gene" or "exon")
+- `type`: Feature type (`"exon"` or the value of `body_type`)
 
 - `strand`: Strand information ("+" or "-")
 
@@ -192,7 +198,8 @@ The function expects a data frame with the following columns:
 
   - `start`, `end`: Genomic coordinates of features
 
-  - `type`: Either "gene" (for introns) or "exon"
+  - `type`: `"exon"` for exon rectangles, or `body_type` for connecting
+    lines
 
 - Optional:
 

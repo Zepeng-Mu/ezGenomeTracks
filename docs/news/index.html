@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ezGenomeTracks</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.17</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.19</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,6 +23,10 @@
     <li><a class="dropdown-item" href="../articles/tracks_sashimi.html">Sashimi</a></li>
     <li><a class="dropdown-item" href="../articles/tracks_manhattan.html">Manhattan</a></li>
     <li><a class="dropdown-item" href="../articles/tracks_sequence.html">Sequence</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-best-practices" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Best Practices</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-best-practices"><li><a class="dropdown-item" href="../articles/import_gtf.html">Import a GTF Once</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-examples" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Examples</button>
@@ -43,6 +47,22 @@
       <small>Source: <a href="https://github.com/Zepeng-Mu/ezGenomeTracks/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.19" id="ezgenometracks-0019">ezGenomeTracks 0.0.19<a class="anchor" aria-label="anchor" href="#ezgenometracks-0019"></a></h2>
+<div class="section level3">
+<h3 id="changes-0-0-19">Changes<a class="anchor" aria-label="anchor" href="#changes-0-0-19"></a></h3>
+<ul><li>Added <code>ez_gene(y = "pack")</code> to place overlapping genes on separate rows, including genes on the same strand. Nonoverlapping genes reuse rows, strand colors are preserved, and <code>y = "strand"</code> remains the default.</li>
+<li>Added transcript-level gene tracks with <code>ez_gene(y = "transcript_id")</code> for GTF files and annotation data frames. Connecting lines use transcript bounds or span the visible exons when transcript rows are missing.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.18" id="ezgenometracks-0018">ezGenomeTracks 0.0.18<a class="anchor" aria-label="anchor" href="#ezgenometracks-0018"></a></h2>
+<div class="section level3">
+<h3 id="changes-0-0-18">Changes<a class="anchor" aria-label="anchor" href="#changes-0-0-18"></a></h3>
+<ul><li>Added optional <code>label</code> and <code>label_snps</code> arguments to <code><a href="../reference/ez_manhattan.html">ez_manhattan()</a></code> and <code><a href="../reference/geom_manhattan.html">geom_manhattan()</a></code> for labeling selected SNPs with <code>ggrepel</code>.</li>
+<li>Added selected-SNP labeling examples and tests.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.17" id="ezgenometracks-0017">ezGenomeTracks 0.0.17<a class="anchor" aria-label="anchor" href="#ezgenometracks-0017"></a></h2>
 <div class="section level3">

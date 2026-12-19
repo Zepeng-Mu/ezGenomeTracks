@@ -15,6 +15,9 @@ library(ezGenomeTracks)
 
 `ezGenomeTracks` provides functions to interact with `TxDb` objects, map gene ID to symbols and plot genes.
 
+Working from a GTF instead? See [Import a GTF once, plot many times](import_gtf.html)
+to reuse one annotation across gene plots.
+
 ## Set up data
 
 ```{r}

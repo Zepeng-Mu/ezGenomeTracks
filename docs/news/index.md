@@ -1,5 +1,29 @@
 # Changelog
 
+## ezGenomeTracks 0.0.19
+
+### Changes
+
+- Added `ez_gene(y = "pack")` to place overlapping genes on separate
+  rows, including genes on the same strand. Nonoverlapping genes reuse
+  rows, strand colors are preserved, and `y = "strand"` remains the
+  default.
+- Added transcript-level gene tracks with `ez_gene(y = "transcript_id")`
+  for GTF files and annotation data frames. Connecting lines use
+  transcript bounds or span the visible exons when transcript rows are
+  missing.
+
+## ezGenomeTracks 0.0.18
+
+### Changes
+
+- Added optional `label` and `label_snps` arguments to
+  [`ez_manhattan()`](https://zepeng-mu.github.io/ezGenomeTracks/reference/ez_manhattan.md)
+  and
+  [`geom_manhattan()`](https://zepeng-mu.github.io/ezGenomeTracks/reference/geom_manhattan.md)
+  for labeling selected SNPs with `ggrepel`.
+- Added selected-SNP labeling examples and tests.
+
 ## ezGenomeTracks 0.0.17
 
 ### Changes

@@ -202,6 +202,33 @@ A ggplot2 object
 ``` r
 # From a GRanges object
 library(GenomicRanges)
+#> Loading required package: stats4
+#> Loading required package: BiocGenerics
+#> 
+#> Attaching package: ‘BiocGenerics’
+#> The following objects are masked from ‘package:stats’:
+#> 
+#>     IQR, mad, sd, var, xtabs
+#> The following objects are masked from ‘package:base’:
+#> 
+#>     Filter, Find, Map, Position, Reduce, anyDuplicated, aperm, append,
+#>     as.data.frame, basename, cbind, colnames, dirname, do.call,
+#>     duplicated, eval, evalq, get, grep, grepl, intersect, is.unsorted,
+#>     lapply, mapply, match, mget, order, paste, pmax, pmax.int, pmin,
+#>     pmin.int, rank, rbind, rownames, sapply, setdiff, sort, table,
+#>     tapply, union, unique, unsplit, which.max, which.min
+#> Loading required package: S4Vectors
+#> 
+#> Attaching package: ‘S4Vectors’
+#> The following object is masked from ‘package:utils’:
+#> 
+#>     findMatches
+#> The following objects are masked from ‘package:base’:
+#> 
+#>     I, expand.grid, unname
+#> Loading required package: IRanges
+#> Loading required package: GenomeInfoDb
+#> Warning: package ‘GenomeInfoDb’ was built under R version 4.3.3
 gr <- GRanges(
   seqnames = "chr1",
   ranges = IRanges(start = 1:100, end = 1:100),

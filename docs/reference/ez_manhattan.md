@@ -33,7 +33,9 @@ ez_manhattan(
   border = FALSE,
   region = NULL,
   gene = NULL,
-  ...
+  ...,
+  label = NULL,
+  label_snps = NULL
 )
 ```
 
@@ -138,6 +140,16 @@ ez_manhattan(
 
   Additional arguments passed to
   [`geom_manhattan()`](https://zepeng-mu.github.io/ezGenomeTracks/reference/geom_manhattan.md).
+
+- label:
+
+  Column name containing the text to display for labeled SNPs. Must be
+  used with `label_snps`. Default: NULL.
+
+- label_snps:
+
+  Character vector of SNP IDs to label. Requires `label` and a SNP
+  identifier column. Default: NULL.
 
 ## Value
 

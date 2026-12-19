@@ -5,10 +5,18 @@
 library(ezGenomeTracks)
 #> Warning: replacing previous import 'AnnotationDbi::select' by 'dplyr::select'
 #> when loading 'ezGenomeTracks'
-#> ezGenomeTracks v0.0.17
+#> ▓▓▓▓▓ ▓▓▓▓▓  ▓▓▓  ▓▓▓▓▓ ▓   ▓  ▓▓▓  ▓   ▓ ▓▓▓▓▓ ▓▓▓▓▓ ▓▓▓▓   ▓▓▓   ▓▓▓  ▓   ▓  ▓▓▓▓
+#> ▓░░░░░ ░░▓░░▓ ░░░ ▓░░░░░▓▓  ▓░▓ ░░▓ ▓▓ ▓▓░▓░░░░░ ░▓░░░▓░░░▓ ▓ ░░▓ ▓ ░░░ ▓░ ▓ ░▓ ░░░░
+#> ▓▓▓▓░░░ ▓░░░▓░ ▓▓░▓▓▓▓░░▓░▓ ▓░▓░ ░▓░▓░▓ ▓░▓▓▓▓░░░ ▓░░░▓▓▓▓░░▓▓▓▓▓░▓░ ░░░▓▓▓ ░ ░▓▓▓░░░
+#> ▓░░░░  ▓ ░ ░▓░░ ▓░▓░░░░ ▓░░▓▓░▓░░ ▓░▓░░░▓░▓░░░░   ▓░░ ▓░░▓░ ▓░░░▓░▓░░   ▓░░▓ ░  ░░▓
+#> ▓▓▓▓▓░▓▓▓▓▓  ▓▓▓ ░▓▓▓▓▓░▓░░ ▓░░▓▓▓ ░▓░░ ▓░▓▓▓▓▓░  ▓░░ ▓░░░▓░▓░░░▓░░▓▓▓  ▓░░░▓ ▓▓▓▓░░
+#>  ░░░░░ ░░░░░  ░░░ ░░░░░░ ░░  ░░ ░░░ ░░░  ░░░░░░░   ░░  ░░  ░ ░░  ░░ ░░░  ░░  ░ ░░░░ ░
+#>   ░░░░░ ░░░░░  ░░░  ░░░░░ ░   ░  ░░░  ░   ░ ░░░░░   ░   ░   ░ ░   ░  ░░░  ░   ░ ░░░░
+#> 
+#> ezGenomeTracks v0.0.19
 #> Easy and flexible genomic track visualization
-#> Use citation('ezGenomeTracks') to see how to cite this package
-#> For documentation and examples, visit: https://github.com/zmu/ezGenomeTracks
+#> GitHub: https://github.com/Zepeng-Mu/ezGenomeTracks
+#> Citation: citation('ezGenomeTracks')
 ```
 
 `ezGenomeTracks` provides two specialized functions for visualizing GWAS
@@ -58,6 +66,24 @@ ez_manhattan(
 
 ![](tracks_manhattan_files/figure-html/unnamed-chunk-3-1.png)
 
+### Label selected SNPs
+
+Pass the column containing the label text and the SNP IDs to label. This
+uses the optional `ggrepel` package to place labels and avoid overlap.
+
+``` r
+
+selected_snps <- head(gwasResults$SNP, 3)
+ez_manhattan(
+  input = gwasResults,
+  snp = "SNP",
+  label = "SNP",
+  label_snps = selected_snps
+)
+```
+
+![](tracks_manhattan_files/figure-html/unnamed-chunk-4-1.png)
+
 You can add a genome-wide significance threshold line:
 
 ``` r
@@ -73,7 +99,7 @@ ez_manhattan(
 )
 ```
 
-![](tracks_manhattan_files/figure-html/unnamed-chunk-4-1.png)
+![](tracks_manhattan_files/figure-html/unnamed-chunk-5-1.png)
 
 ## Regional association plot (LocusZoom-style)
 
@@ -103,7 +129,7 @@ ez_locusZoom(
 )
 ```
 
-![](tracks_manhattan_files/figure-html/unnamed-chunk-6-1.png)
+![](tracks_manhattan_files/figure-html/unnamed-chunk-7-1.png)
 
 ### With LD coloring
 
@@ -127,4 +153,4 @@ ez_locusZoom(
 )
 ```
 
-![](tracks_manhattan_files/figure-html/unnamed-chunk-7-1.png)
+![](tracks_manhattan_files/figure-html/unnamed-chunk-8-1.png)

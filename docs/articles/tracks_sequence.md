@@ -5,10 +5,18 @@
 library(ezGenomeTracks)
 #> Warning: replacing previous import 'AnnotationDbi::select' by 'dplyr::select'
 #> when loading 'ezGenomeTracks'
-#> ezGenomeTracks v0.0.17
+#> ▓▓▓▓▓ ▓▓▓▓▓  ▓▓▓  ▓▓▓▓▓ ▓   ▓  ▓▓▓  ▓   ▓ ▓▓▓▓▓ ▓▓▓▓▓ ▓▓▓▓   ▓▓▓   ▓▓▓  ▓   ▓  ▓▓▓▓
+#> ▓░░░░░ ░░▓░░▓ ░░░ ▓░░░░░▓▓  ▓░▓ ░░▓ ▓▓ ▓▓░▓░░░░░ ░▓░░░▓░░░▓ ▓ ░░▓ ▓ ░░░ ▓░ ▓ ░▓ ░░░░
+#> ▓▓▓▓░░░ ▓░░░▓░ ▓▓░▓▓▓▓░░▓░▓ ▓░▓░ ░▓░▓░▓ ▓░▓▓▓▓░░░ ▓░░░▓▓▓▓░░▓▓▓▓▓░▓░ ░░░▓▓▓ ░ ░▓▓▓░░░
+#> ▓░░░░  ▓ ░ ░▓░░ ▓░▓░░░░ ▓░░▓▓░▓░░ ▓░▓░░░▓░▓░░░░   ▓░░ ▓░░▓░ ▓░░░▓░▓░░   ▓░░▓ ░  ░░▓
+#> ▓▓▓▓▓░▓▓▓▓▓  ▓▓▓ ░▓▓▓▓▓░▓░░ ▓░░▓▓▓ ░▓░░ ▓░▓▓▓▓▓░  ▓░░ ▓░░░▓░▓░░░▓░░▓▓▓  ▓░░░▓ ▓▓▓▓░░
+#>  ░░░░░ ░░░░░  ░░░ ░░░░░░ ░░  ░░ ░░░ ░░░  ░░░░░░░   ░░  ░░  ░ ░░  ░░ ░░░  ░░  ░ ░░░░ ░
+#>   ░░░░░ ░░░░░  ░░░  ░░░░░ ░   ░  ░░░  ░   ░ ░░░░░   ░   ░   ░ ░   ░  ░░░  ░   ░ ░░░░
+#> 
+#> ezGenomeTracks v0.0.19
 #> Easy and flexible genomic track visualization
-#> Use citation('ezGenomeTracks') to see how to cite this package
-#> For documentation and examples, visit: https://github.com/zmu/ezGenomeTracks
+#> GitHub: https://github.com/Zepeng-Mu/ezGenomeTracks
+#> Citation: citation('ezGenomeTracks')
 library(ggplot2)
 ```
 
@@ -41,12 +49,12 @@ library(BSgenome.Hsapiens.UCSC.hg38)
 #>     IQR, mad, sd, var, xtabs
 #> The following objects are masked from 'package:base':
 #> 
-#>     anyDuplicated, aperm, append, as.data.frame, basename, cbind,
-#>     colnames, dirname, do.call, duplicated, eval, evalq, Filter, Find,
-#>     get, grep, grepl, intersect, is.unsorted, lapply, Map, mapply,
-#>     match, mget, order, paste, pmax, pmax.int, pmin, pmin.int,
-#>     Position, rank, rbind, Reduce, rownames, sapply, setdiff, sort,
-#>     table, tapply, union, unique, unsplit, which.max, which.min
+#>     Filter, Find, Map, Position, Reduce, anyDuplicated, aperm, append,
+#>     as.data.frame, basename, cbind, colnames, dirname, do.call,
+#>     duplicated, eval, evalq, get, grep, grepl, intersect, is.unsorted,
+#>     lapply, mapply, match, mget, order, paste, pmax, pmax.int, pmin,
+#>     pmin.int, rank, rbind, rownames, sapply, setdiff, sort, table,
+#>     tapply, union, unique, unsplit, which.max, which.min
 #> Loading required package: S4Vectors
 #> Loading required package: stats4
 #> 
@@ -56,7 +64,7 @@ library(BSgenome.Hsapiens.UCSC.hg38)
 #>     findMatches
 #> The following objects are masked from 'package:base':
 #> 
-#>     expand.grid, I, unname
+#>     I, expand.grid, unname
 #> Loading required package: IRanges
 #> Loading required package: BSgenome
 #> Loading required package: GenomicRanges

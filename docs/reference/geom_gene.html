@@ -11,7 +11,7 @@ of gene structure and strand separation."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">ezGenomeTracks</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.17</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.19</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,6 +27,10 @@ of gene structure and strand separation."></head><body>
     <li><a class="dropdown-item" href="../articles/tracks_sashimi.html">Sashimi</a></li>
     <li><a class="dropdown-item" href="../articles/tracks_manhattan.html">Manhattan</a></li>
     <li><a class="dropdown-item" href="../articles/tracks_sequence.html">Sequence</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-best-practices" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Best Practices</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-best-practices"><li><a class="dropdown-item" href="../articles/import_gtf.html">Import a GTF Once</a></li>
   </ul></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-examples" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Examples</button>
@@ -71,6 +75,7 @@ of gene structure and strand separation.</p>
 <span>  exon_fill <span class="op">=</span> <span class="st">"gray50"</span>,</span>
 <span>  intron_color <span class="op">=</span> <span class="st">"gray50"</span>,</span>
 <span>  clip_to_region <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  body_type <span class="op">=</span> <span class="st">"gene"</span>,</span>
 <span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  show.legend <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  inherit.aes <span class="op">=</span> <span class="cn">TRUE</span></span>
@@ -149,6 +154,11 @@ genomic region boundaries (start, end) to clip features to. Features
 partially overlapping the region will be trimmed. Default: NULL</p></dd>
 
 
+<dt id="arg-body-type">body_type<a class="anchor" aria-label="anchor" href="#arg-body-type"></a></dt>
+<dd><p>Feature type for the connecting lines: <code>"gene"</code> (default)
+or <code>"transcript"</code>. Map <code>y</code> to the corresponding grouping column.</p></dd>
+
+
 <dt id="arg-na-rm">na.rm<a class="anchor" aria-label="anchor" href="#arg-na-rm"></a></dt>
 <dd><p>If <code>FALSE</code>, the default, missing values are removed with
 a warning. If <code>TRUE</code>, missing values are silently removed.</p></dd>
@@ -185,13 +195,13 @@ It handles both the data processing and the actual drawing of gene features.</p>
 
 <p>The following aesthetics are required:</p><ul><li><p><code>start</code>: Start position of the feature (genomic coordinate)</p></li>
 <li><p><code>end</code>: End position of the feature (genomic coordinate)</p></li>
-<li><p><code>type</code>: Type of feature ("gene" or "exon")</p></li>
+<li><p><code>type</code>: Feature type (<code>"exon"</code> or the value of <code>body_type</code>)</p></li>
 </ul><p>Optional aesthetics:</p><ul><li><p><code>color</code>: Color for both exons (fill) and introns (color)</p></li>
 <li><p><code>fill</code>: Fill color for exons (overrides <code>color</code> for fill if specified)</p></li>
 <li><p><code>strand</code>: Strand information ("+" or "-")</p></li>
 <li><p><code>y</code>: Optional grouping variable (overrides automatic strand-based grouping)</p></li>
 </ul><p>The following aesthetics are used by the geom:</p><ul><li><p><code>start</code>, <code>end</code>: Start and end genomic coordinates</p></li>
-<li><p><code>type</code>: Feature type ("gene" or "exon")</p></li>
+<li><p><code>type</code>: Feature type (<code>"exon"</code> or the value of <code>body_type</code>)</p></li>
 <li><p><code>strand</code>: Strand information ("+" or "-")</p></li>
 <li><p><code>y</code>: Optional y-axis grouping</p></li>
 <li><p><code>colour</code>: Color for both exons (fill) and introns (line)</p></li>
@@ -206,7 +216,7 @@ It handles both the data processing and the actual drawing of gene features.</p>
 
 
 <p>The function expects a data frame with the following columns:</p><ul><li><p>Required:</p><ul><li><p><code>start</code>, <code>end</code>: Genomic coordinates of features</p></li>
-<li><p><code>type</code>: Either "gene" (for introns) or "exon"</p></li>
+<li><p><code>type</code>: <code>"exon"</code> for exon rectangles, or <code>body_type</code> for connecting lines</p></li>
 </ul></li>
 <li><p>Optional:</p><ul><li><p><code>strand</code>: "+" or "-" for forward/reverse strand</p></li>
 <li><p>Any additional columns for aesthetics (e.g., gene names, biotypes)</p></li>

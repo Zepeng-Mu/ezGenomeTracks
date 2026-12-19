@@ -79,6 +79,9 @@ library(ezGenomeTracks)
 region <- "chr1:100000-101000"
 ```
 
+The startup banner uses color when the console supports it. To hide it,
+use `suppressPackageStartupMessages(library(ezGenomeTracks))`.
+
 ### Coverage / Signal Track
 
 A numeric score over intervals.
@@ -413,6 +416,8 @@ Example datasets for demonstration
 
 - [Get
   started](https://zepeng-mu.github.io/ezGenomeTracks/articles/get_started.md):
+- [Import a GTF once, plot many
+  times](https://zepeng-mu.github.io/ezGenomeTracks/articles/import_gtf.md):
 - [Coverage
   track](https://zepeng-mu.github.io/ezGenomeTracks/articles/tracks_coverage.md):
 - [Gene

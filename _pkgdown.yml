@@ -110,7 +110,7 @@ reference:
 
 navbar:
   structure:
-    left: [intro, tracks, examples, reference, news]
+    left: [intro, tracks, best_practices, examples, reference, news]
     right: [github]
   components:
     intro:
@@ -129,6 +129,11 @@ navbar:
         href: articles/tracks_manhattan.html
       - text: Sequence
         href: articles/tracks_sequence.html
+    best_practices:
+      text: Best Practices
+      menu:
+      - text: Import a GTF Once
+        href: articles/import_gtf.html
     examples:
       text: Examples
       menu:
