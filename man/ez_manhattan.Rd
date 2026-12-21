@@ -67,9 +67,10 @@ Default: NULL.}
 \item{highlight_color}{Color for highlighting significant SNPs.
 Default: "purple".}
 
-\item{threshold_p}{Numeric p-value threshold for drawing a significance line
-(e.g., 5e-8 for genome-wide significance). If NULL, no line is drawn.
-Default: NULL.}
+\item{threshold_p}{Threshold for drawing a significance line. Supply a raw
+p-value (e.g., \code{5e-8}) with \code{logp = TRUE}, or a value on the plotted y-axis
+(e.g., \code{-log10(5e-8)} for pre-transformed scores) with \code{logp = FALSE}.
+If NULL (default), no line is drawn.}
 
 \item{threshold_color}{Color for the significance threshold line.
 Default: "red".}

@@ -92,7 +92,9 @@ Default: auto-detect.}
 
 \item{highlight_shape}{Shape for highlighted SNPs (default: 18).}
 
-\item{threshold_p}{A numeric value for the p-value threshold to draw a horizontal line (e.g., 5e-8).}
+\item{threshold_p}{Threshold for a horizontal line. Supply a raw p-value
+(e.g., \code{5e-8}) with \code{logp = TRUE}, or a value on the plotted y-axis
+(e.g., \code{-log10(5e-8)} for pre-transformed scores) with \code{logp = FALSE}.}
 
 \item{threshold_color}{Color for the threshold line (default: "red").}
 

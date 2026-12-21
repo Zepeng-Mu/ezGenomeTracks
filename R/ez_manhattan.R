@@ -43,9 +43,10 @@
 #'   Must be used with `label_snps`. Default: NULL.
 #' @param label_snps Character vector of SNP IDs to label. Requires `label` and
 #'   a SNP identifier column. Default: NULL.
-#' @param threshold_p Numeric p-value threshold for drawing a significance line
-#'   (e.g., 5e-8 for genome-wide significance). If NULL, no line is drawn.
-#'   Default: NULL.
+#' @param threshold_p Threshold for drawing a significance line. Supply a raw
+#'   p-value (e.g., `5e-8`) with `logp = TRUE`, or a value on the plotted y-axis
+#'   (e.g., `-log10(5e-8)` for pre-transformed scores) with `logp = FALSE`.
+#'   If NULL (default), no line is drawn.
 #' @param threshold_color Color for the significance threshold line.
 #'   Default: "red".
 #' @param threshold_linetype Linetype for the significance threshold line.

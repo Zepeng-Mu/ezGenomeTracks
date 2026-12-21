@@ -43,7 +43,9 @@
 #'   Must be used with `label_snps`. Default: NULL.
 #' @param label_snps Character vector of SNP IDs to label. Requires `label` and
 #'   a SNP identifier column. Default: NULL.
-#' @param threshold_p A numeric value for the p-value threshold to draw a horizontal line (e.g., 5e-8).
+#' @param threshold_p Threshold for a horizontal line. Supply a raw p-value
+#'   (e.g., `5e-8`) with `logp = TRUE`, or a value on the plotted y-axis
+#'   (e.g., `-log10(5e-8)` for pre-transformed scores) with `logp = FALSE`.
 #' @param threshold_color Color for the threshold line (default: "red").
 #' @param threshold_linetype Linetype for the threshold line (default: 2).
 #' @param color_by How points should be colored. Can be:
@@ -157,7 +159,7 @@ geom_manhattan <- function(
     optional_cols <- c(optional_cols, snp)
   }
   # Include custom color column if specified
-  if (is_custom_color_col) {
+  if (is_custom_color_col && color_by != chr) {
     optional_cols <- c(optional_cols, color_by)
   }
   if (!is.null(label)) {
@@ -214,6 +216,7 @@ geom_manhattan <- function(
     # Check if color_by is the chromosome column (for alternating chr colors)
     is_chr_coloring <- color_by == chr
     if (is_chr_coloring) {
+      color_by <- "CHR"
       is_color_discrete <- TRUE
       # Convert chromosome column to factor for discrete scale
       # Use unique values in current order to preserve chromosome ordering
