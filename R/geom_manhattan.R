@@ -28,7 +28,8 @@
 #'   Default: auto-detect.
 #' @param snp Name of the SNP identifier column in `data` (default: "SNP" or "snp").
 #' @param logp Logical. If TRUE (default), -log10() transformation is applied to p-values.
-#' @param size Point size (default: 0.5).
+#' @param size Size for vector points, including highlights (default: 0.5).
+#'   For rasterized points, use `pointsize` via `...` instead.
 #' @param color Default point color for regional mode when color_by is not "r2" (default: "grey50").
 #' @param lead_snp Vector of SNP IDs to highlight (also accepts lead.snp for backward compatibility).
 #' @param r2 Vector of R-squared values for linkage disequilibrium (LD) coloring. Should be in same order as data rows.
@@ -56,7 +57,12 @@
 #'   - "auto" (default): Uses "r2" if `r2` is provided, otherwise "none"
 #' @param x_axis_label X-axis label (default: NULL, auto-generated).
 #' @param y_axis_label Label for the y-axis (default: expression for -log10(P)).
-#' @param ... Additional arguments passed to `ggplot2::geom_point()`.
+#' @param scattermore Logical. If `TRUE`, rasterize only the main SNP layer
+#'   with the optional `scattermore` package. Default: `FALSE`.
+#' @param ... Additional arguments for the main point layer. When `scattermore`
+#'   is `TRUE`, use `pixels = c(width, height)` to control raster resolution
+#'   (default: `c(512, 512)`) and `pointsize` to control point radius in pixels
+#'   (default: `0`, a single pixel). Point shapes are not supported in this mode.
 #' @return A list of `ggplot2` layers and scales.
 #' @export
 #' @importFrom ggplot2 layer ggproto aes GeomPoint
@@ -92,10 +98,21 @@ geom_manhattan <- function(
   x_axis_label = NULL,
   y_axis_label = NULL,
   ...,
+  scattermore = FALSE,
   label = NULL,
   label_snps = NULL
 ) {
   mode <- match.arg(mode)
+  if (!rlang::is_bool(scattermore)) {
+    stop("'scattermore' must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (scattermore && !requireNamespace("scattermore", quietly = TRUE)) {
+    stop(
+      "Package 'scattermore' is required when scattermore = TRUE. ",
+      "Install it with: install.packages('scattermore')",
+      call. = FALSE
+    )
+  }
 
   # Validate color_by: must be "auto", "r2", "none", or a column name in data
   preset_color_options <- c("auto", "r2", "none")
@@ -299,21 +316,48 @@ geom_manhattan <- function(
   layer_list <- list()
 
   # Main points layer
-  point_params <- list(na.rm = na.rm, size = size, ...)
+  point_params <- list(na.rm = na.rm, ...)
   if (color_by == "none" || (is_regional && is.null(color_mapping))) {
     point_params$color <- color
   }
 
-  layer_list$points <- ggplot2::layer(
-    data = plot_data,
-    mapping = current_mapping,
-    stat = stat,
-    geom = GeomPoint,
-    position = position,
-    show.legend = show.legend,
-    inherit.aes = inherit.aes,
-    params = point_params
-  )
+  layer_list$points <- if (scattermore) {
+    # Keep potentially large aesthetics out of the recorded layer call.
+    point_args <- rlang::set_names(
+      lapply(seq_along(point_params), function(i) rlang::expr(point_params[[!!i]])),
+      names(point_params)
+    )
+    points <- rlang::inject(scattermore::geom_scattermore(
+      data = plot_data,
+      mapping = current_mapping,
+      stat = stat,
+      position = position,
+      show.legend = show.legend,
+      inherit.aes = inherit.aes,
+      !!!point_args
+    ))
+    # Match GeomPoint: missing alpha preserves the opacity embedded in the colour.
+    point_geom <- points$geom
+    default_aes <- point_geom$default_aes
+    default_aes$alpha <- NA_real_
+    points$geom <- ggplot2::ggproto(
+      NULL, point_geom,
+      default_aes = default_aes,
+      non_missing_aes = setdiff(point_geom$non_missing_aes, "alpha")
+    )
+    points
+  } else {
+    ggplot2::layer(
+      data = plot_data,
+      mapping = current_mapping,
+      stat = stat,
+      geom = GeomPoint,
+      position = position,
+      show.legend = show.legend,
+      inherit.aes = inherit.aes,
+      params = c(point_params, list(size = size))
+    )
+  }
 
   # Add color scales based on color_by
   if (is_custom_color_col) {
@@ -406,9 +450,15 @@ geom_manhattan <- function(
   layer_list$x_label <- ggplot2::xlab(x_axis_label)
 
   # Y-axis scale and label
+  y_limits <- if (scattermore && any(plot_data$logp == Inf, na.rm = TRUE)) {
+    # A finite range lets the coordinate transform place zero p-values at the top.
+    function(limits) c(0, max(1, limits[is.finite(limits)]) * 1.05)
+  } else {
+    c(0, max(plot_data$logp) * 1.05)
+  }
   layer_list$y_scale <- ggplot2::scale_y_continuous(
     expand = c(0.02, 0),
-    limits = c(0, max(plot_data$logp) * 1.05)
+    limits = y_limits
   )
 
   if (is.null(y_axis_label)) {

@@ -1,3 +1,10 @@
+# ezGenomeTracks 0.0.20
+
+## Changes
+
+* Added opt-in rasterization for dense Manhattan plots with
+  `ez_manhattan(scattermore = TRUE)`. Only the main SNP layer is rasterized.
+
 # ezGenomeTracks 0.0.19
 
 ## Changes

@@ -37,6 +37,18 @@ ez_manhattan(
 )
 ```
 
+### Rasterize dense SNP layers
+
+For large GWAS datasets, set `scattermore = TRUE` to speed up drawing and
+reduce vector export size. This requires the optional `scattermore` package.
+Only the main SNP layer is rasterized; axes, threshold lines, highlights, and
+labels remain vector graphics. Set `pixels` to the desired raster width and
+height in pixels, and use `pointsize` instead of `size` for the raster points.
+
+```{r, eval = FALSE}
+ez_manhattan(gwasResults, scattermore = TRUE, pixels = c(2400, 1000))
+```
+
 ### Label selected SNPs
 
 Pass the column containing the label text and the SNP IDs to label. This uses

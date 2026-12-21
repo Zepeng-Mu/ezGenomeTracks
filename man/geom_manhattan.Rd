@@ -34,6 +34,7 @@ geom_manhattan(
   x_axis_label = NULL,
   y_axis_label = NULL,
   ...,
+  scattermore = FALSE,
   label = NULL,
   label_snps = NULL
 )
@@ -71,7 +72,8 @@ Default: auto-detect.}
 
 \item{logp}{Logical. If TRUE (default), -log10() transformation is applied to p-values.}
 
-\item{size}{Point size (default: 0.5).}
+\item{size}{Size for vector points, including highlights (default: 0.5).
+For rasterized points, use \code{pointsize} via \code{...} instead.}
 
 \item{color}{Default point color for regional mode when color_by is not "r2" (default: "grey50").}
 
@@ -113,7 +115,13 @@ Discrete columns use \code{colors} as a manual palette; continuous columns use a
 
 \item{y_axis_label}{Label for the y-axis (default: expression for -log10(P)).}
 
-\item{...}{Additional arguments passed to \code{ggplot2::geom_point()}.}
+\item{...}{Additional arguments for the main point layer. When \code{scattermore}
+is \code{TRUE}, use \code{pixels = c(width, height)} to control raster resolution
+(default: \code{c(512, 512)}) and \code{pointsize} to control point radius in pixels
+(default: \code{0}, a single pixel). Point shapes are not supported in this mode.}
+
+\item{scattermore}{Logical. If \code{TRUE}, rasterize only the main SNP layer
+with the optional \code{scattermore} package. Default: \code{FALSE}.}
 
 \item{label}{Column name containing the text to display for labeled SNPs.
 Must be used with \code{label_snps}. Default: NULL.}

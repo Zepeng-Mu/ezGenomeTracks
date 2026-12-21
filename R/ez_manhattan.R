@@ -32,7 +32,8 @@
 #'   Default: NULL.
 #' @param logp Logical indicating whether to plot -log10(p-values).
 #'   Default: TRUE.
-#' @param size Numeric value for point size in the plot. Default: 0.5.
+#' @param size Numeric point size for vector points, including highlights.
+#'   Default: 0.5. For rasterized points, use `pointsize` via `...` instead.
 #' @param colors Vector of colors for alternating chromosomes.
 #'   Default: `c("grey", "skyblue")`.
 #' @param highlight_snps Character vector of SNP IDs to highlight.
@@ -56,7 +57,12 @@
 #' @param border Logical. If TRUE, adds a black border around the plot panel. Default: FALSE
 #' @param region Deprecated. Use `ez_locusZoom()` for regional plots.
 #' @param gene Deprecated. Use `ez_locusZoom()` for regional plots.
+#' @param scattermore Logical. If `TRUE`, rasterize the main SNP layer with the
+#'   optional `scattermore` package. Highlights, labels, and threshold lines
+#'   remain vector layers. Default: `FALSE`.
 #' @param ... Additional arguments passed to `geom_manhattan()`.
+#'   With `scattermore = TRUE`, use `pixels = c(width, height)` to set the
+#'   raster resolution and `pointsize` to set the point radius in pixels.
 #'
 #' @return A ggplot2 object containing the Manhattan plot.
 #'
@@ -122,6 +128,7 @@ ez_manhattan <- function(
     region = NULL,
     gene = NULL,
     ...,
+    scattermore = FALSE,
     label = NULL,
     label_snps = NULL) {
   # Handle deprecated parameters
@@ -134,8 +141,14 @@ ez_manhattan <- function(
     )
     # Extract additional args that ez_locusZoom accepts
     dots <- list(...)
+    raster_args <- if (isTRUE(scattermore)) {
+      args <- dots[names(dots) %in% c("pixels", "pointsize", "interpolate")]
+      # Keep the SNP label argument from partially matching label_chr.
+      args$label_chr <- TRUE
+      args
+    }
 
-    return(ez_locusZoom(
+    return(rlang::inject(ez_locusZoom(
       input = input,
       region = region,
       gene = gene,
@@ -161,8 +174,10 @@ ez_manhattan <- function(
       threshold_color = threshold_color,
       threshold_linetype = threshold_linetype,
       y_axis_style = dots$y_axis_style %||% "none",
-      y_axis_label = dots$y_axis_label %||% expression(paste("-log"[10], "(P)"))
-    ))
+      y_axis_label = dots$y_axis_label %||% expression(paste("-log"[10], "(P)")),
+      scattermore = scattermore,
+      !!!raster_args
+    )))
   }
 
   # Validate inputs
@@ -260,6 +275,7 @@ ez_manhattan <- function(
           threshold_color = threshold_color,
           threshold_linetype = threshold_linetype,
           color_by = "none",
+          scattermore = scattermore,
           ...
         )
     }
@@ -291,6 +307,7 @@ ez_manhattan <- function(
         threshold_p = threshold_p,
         threshold_color = threshold_color,
         threshold_linetype = threshold_linetype,
+        scattermore = scattermore,
         ...
       )
 

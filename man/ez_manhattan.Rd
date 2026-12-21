@@ -25,6 +25,7 @@ ez_manhattan(
   region = NULL,
   gene = NULL,
   ...,
+  scattermore = FALSE,
   label = NULL,
   label_snps = NULL
 )
@@ -56,7 +57,8 @@ Default: NULL.}
 \item{logp}{Logical indicating whether to plot -log10(p-values).
 Default: TRUE.}
 
-\item{size}{Numeric value for point size in the plot. Default: 0.5.}
+\item{size}{Numeric point size for vector points, including highlights.
+Default: 0.5. For rasterized points, use \code{pointsize} via \code{...} instead.}
 
 \item{colors}{Vector of colors for alternating chromosomes.
 Default: \code{c("grey", "skyblue")}.}
@@ -87,7 +89,13 @@ Default: 2 (dashed).}
 
 \item{gene}{Deprecated. Use \code{ez_locusZoom()} for regional plots.}
 
-\item{...}{Additional arguments passed to \code{geom_manhattan()}.}
+\item{...}{Additional arguments passed to \code{geom_manhattan()}.
+With \code{scattermore = TRUE}, use \code{pixels = c(width, height)} to set the
+raster resolution and \code{pointsize} to set the point radius in pixels.}
+
+\item{scattermore}{Logical. If \code{TRUE}, rasterize the main SNP layer with the
+optional \code{scattermore} package. Highlights, labels, and threshold lines
+remain vector layers. Default: \code{FALSE}.}
 
 \item{label}{Column name containing the text to display for labeled SNPs.
 Must be used with \code{label_snps}. Default: NULL.}
